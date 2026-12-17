@@ -1166,6 +1166,20 @@ function draw() {
     ctx.fillStyle = '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(last.c), x0 + plotW + 8, ly);
     ctx.font = '500 11px Geist,system-ui,sans-serif'; ctx.fillStyle = '#ffffffd9'; ctx.fillText(cd, x0 + plotW + 8, ly + 16);
   }
+  // Đường ngang theo con trỏ: giá tại dòng con trỏ, bên dưới là khoảng cách StopLoss tính từ giá hiện tại
+  if (mouse && mouse.x >= x0 && mouse.x <= x0 + plotW && mouse.y > 0 && mouse.y < priceH) {
+    const cy = Math.round(mouse.y) + .5, p = priceAt(mouse.y), dist = p - last.c, pct = last.c ? Math.abs(dist) / last.c * 100 : 0;
+    ctx.setLineDash([]); ctx.strokeStyle = dark ? '#ffffff55' : '#00000040'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x0 + plotW, cy); ctx.stroke();
+    const bx = x0 + plotW + 2, bw = axisW - 4, top = Math.max(0, Math.min(priceH - 50, cy - 10));
+    ctx.fillStyle = dark ? '#e8e8e8' : '#1d1f22'; ctx.fillRect(bx, top, bw, 20);
+    ctx.fillStyle = dark ? '#111' : '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(p), bx + 6, top + 10);
+    ctx.fillStyle = '#ff6d00'; ctx.fillRect(bx, top + 20, bw, 30);
+    ctx.fillStyle = '#fff'; ctx.font = '600 11px Geist,system-ui,sans-serif';
+    ctx.fillText('SL ' + (dist < 0 ? '▼' : '▲') + fmtP(Math.abs(dist)), bx + 4, top + 29);
+    ctx.font = '500 10px Geist,system-ui,sans-serif'; ctx.fillText(pct.toFixed(2) + '%', bx + 4, top + 42);
+    ctx.font = F;
+  }
   ctx.fillStyle = mute; ctx.font = F; ctx.fillText('KL', x0 + plotW + 8, V.y + 8); ctx.fillText(fmtV(vTop), x0 + plotW + 8, V.y + 24);
   ctx.strokeStyle = line; ctx.lineWidth = 1; const vm = Math.round(V.y + V.h / 2) + .5; ctx.beginPath(); ctx.moveTo(x0, vm); ctx.lineTo(x0 + plotW, vm); ctx.stroke(); ctx.fillText(fmtV(vTop / 2), x0 + plotW + 8, vm);
   // Chú thích chỉ báo góc trái
