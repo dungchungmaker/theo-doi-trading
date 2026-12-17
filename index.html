@@ -247,6 +247,8 @@ window.SYNC = (() => {
   const local = () => localStorage.getItem(K) || '{}';
   let pushT = 0, busy = null, lastInput = 0, lastPull = 0, msg = '', err = false;
   const listeners = [];
+  // Giờ theo sàn (trang tính độ lệch đồng hồ máy so với sàn), để máy có đồng hồ sai không luôn "thắng"
+  const now = () => Date.now() + (window.CLOCK_OFF || 0);
   const say = (m, bad) => { msg = m; err = !!bad; listeners.forEach(f => f()); };
   const hhmm = t => new Date(t).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'});
   async function gh(path, opt = {}) {
@@ -256,7 +258,7 @@ window.SYNC = (() => {
     if (!r.ok) throw new Error('GitHub báo lỗi ' + r.status);
     return r.json();
   }
-  const body = () => JSON.stringify({files: {[FILE]: {content: JSON.stringify({t: cfg.t || Date.now(), s: local()})}}});
+  const body = () => JSON.stringify({files: {[FILE]: {content: JSON.stringify({t: cfg.t || now(), s: local()})}}});
   async function readFile(g) {
     const f = g.files && g.files[FILE]; if (!f) return null;
     const txt = f.truncated ? await (await fetch(f.raw_url, {cache: 'no-store'})).text() : f.content;
@@ -269,7 +271,7 @@ window.SYNC = (() => {
       const g = list.find(x => x.files && x.files[FILE]); if (g) return g.id;
       if (list.length < 100) break;
     }
-    if (!cfg.t) cfg.t = Date.now();
+    if (!cfg.t) cfg.t = now();
     const g = await gh('/gists', {method: 'POST', body: JSON.stringify({description: 'Cài đặt biểu đồ nến (đồng bộ giữa các máy)', public: false, files: JSON.parse(body()).files})});
     cfg.synced = local(); cfg.dirty = false; return g.id;
   }
@@ -293,7 +295,7 @@ window.SYNC = (() => {
           say('Có cài đặt mới từ máy khác (sẽ áp dụng khi anh/chị quay lại cửa sổ này)'); return;
         }
         if (!d || d.s !== me) {
-          if (!cfg.t) cfg.t = Date.now();
+          if (!cfg.t) cfg.t = now();
           await gh('/gists/' + cfg.id, {method: 'PATCH', body: body()});
           cfg.synced = me; cfg.dirty = false; keep();
           say('Đã lưu lên mạng lúc ' + hhmm(Date.now())); return;
@@ -310,7 +312,7 @@ window.SYNC = (() => {
     const s = local(); if (s === cfg.synced) return;
     // Chỉ tính là "chỉnh sửa" khi vừa có thao tác của người dùng, tránh việc trang tự lưu lúc mở đè lên máy khác
     if (Date.now() - lastInput > 5000) return;
-    cfg.t = Date.now(); cfg.dirty = true; keep();
+    cfg.t = now(); cfg.dirty = true; keep();
     if (!cfg.tok) return;
     say('Có thay đổi, sắp lưu lên mạng…');
     clearTimeout(pushT); pushT = setTimeout(() => run(false), 700);
@@ -712,9 +714,9 @@ function connect(keep) {
     const r = ex.parse(m); if (!r) return;
     if (r.error != null) { status(`${ex.name} báo lỗi: ${r.error}`, 'var(--dn)'); return; }
     lastMsg = Date.now();
-    // Lệch giờ giữa máy và sàn, để đếm ngược đúng giờ sàn
+    // Lệch giờ giữa máy và sàn (kể cả khi đồng hồ máy sai vài phút), để đếm ngược đúng giờ sàn
     const ets = r.ts || (r.trades && r.trades.length && r.trades[r.trades.length - 1].ts);
-    if (ets && Math.abs(ets - lastMsg) < 6e4) clockOff = clockOff ? clockOff * .9 + (ets - lastMsg) * .1 : ets - lastMsg;
+    if (ets && Math.abs(ets - lastMsg) < 864e5) { const o = ets - lastMsg; clockOff = !clockOff || Math.abs(o - clockOff) > 3e4 ? o : clockOff * .9 + o * .1; window.CLOCK_OFF = clockOff; }
     if (r.trades) onTrades(r.trades);
     if (r.candles) upsert(r.candles, r.ts);
   };
