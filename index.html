@@ -245,7 +245,7 @@ window.SYNC = (() => {
   let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
   const keep = () => { try { localStorage.setItem(KS, JSON.stringify(cfg)); } catch (e) {} };
   const local = () => localStorage.getItem(K) || '{}';
-  let pushT = 0, busy = null, lastInput = Date.now(), lastPull = 0, msg = '', err = false;
+  let pushT = 0, busy = null, lastInput = 0, lastPull = 0, msg = '', err = false;
   const listeners = [];
   const say = (m, bad) => { msg = m; err = !!bad; listeners.forEach(f => f()); };
   const hhmm = t => new Date(t).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'});
@@ -308,10 +308,12 @@ window.SYNC = (() => {
   // Gọi mỗi khi trang lưu cài đặt
   function changed() {
     const s = local(); if (s === cfg.synced) return;
+    // Chỉ tính là "chỉnh sửa" khi vừa có thao tác của người dùng, tránh việc trang tự lưu lúc mở đè lên máy khác
+    if (Date.now() - lastInput > 5000) return;
     cfg.t = Date.now(); cfg.dirty = true; keep();
     if (!cfg.tok) return;
     say('Có thay đổi, sắp lưu lên mạng…');
-    clearTimeout(pushT); pushT = setTimeout(() => run(false), 2000);
+    clearTimeout(pushT); pushT = setTimeout(() => run(false), 700);
   }
   async function connect(tok) {
     tok = String(tok || '').trim(); if (!tok) return;
@@ -325,15 +327,19 @@ window.SYNC = (() => {
     history.replaceState(null, '', location.pathname + location.search); cfg = {tok: m[1], t: 0}; keep(); return true;
   };
   fromLink(); addEventListener('hashchange', () => { if (fromLink()) run(true); });
-  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { lastInput = Date.now(); }, {passive: true, capture: true});
+  for (const ev of ['pointerdown', 'pointerup', 'keydown', 'wheel', 'touchstart', 'touchend', 'change']) addEventListener(ev, () => { lastInput = Date.now(); }, {passive: true, capture: true});
   const back = () => { if (document.visibilityState === 'visible' && Date.now() - lastPull > 4000) run(true); };
   document.addEventListener('visibilitychange', back); addEventListener('focus', back);
   // Kiểm tra định kỳ; chỉ tải lại khi anh/chị không thao tác trong 20 giây
   setInterval(() => { if (cfg.tok && document.visibilityState === 'visible') run(Date.now() - lastInput > 20000); }, 30000);
-  addEventListener('pagehide', () => {
+  // Rời trang, chuyển app hay tắt màn hình: đẩy ngay thay đổi chưa lưu (điện thoại hay đóng app rất nhanh)
+  const flush = () => {
     if (!cfg.tok || !cfg.id || !cfg.dirty) return;
+    clearTimeout(pushT);
     try { fetch(API + '/gists/' + cfg.id, {method: 'PATCH', keepalive: true, body: body(), headers: {Authorization: 'Bearer ' + cfg.tok, Accept: 'application/vnd.github+json'}}); } catch (e) {}
-  });
+  };
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   if (cfg.tok) setTimeout(() => run(true), 300); else say('Chưa bật đồng bộ');
   return {changed, connect, disconnect, now: () => run(true), on: f => listeners.push(f),
     get active() { return !!cfg.tok; }, get tok() { return cfg.tok || ''; }, get msg() { return msg; }, get err() { return err; }};
