@@ -315,7 +315,7 @@ window.SYNC = (() => {
     cfg.t = now(); cfg.dirty = true; keep();
     if (!cfg.tok) return;
     say('Có thay đổi, sắp lưu lên mạng…');
-    clearTimeout(pushT); pushT = setTimeout(() => run(false), 700);
+    clearTimeout(pushT); pushT = setTimeout(() => run(false), 1500);
   }
   async function connect(tok) {
     tok = String(tok || '').trim(); if (!tok) return;
@@ -694,7 +694,7 @@ function calcInd() {
 async function loadHistory(g) {
   try {
     const j = await (await fetch(EX().hist())).json(), rows = EX().rows(j);
-    if (g === gen && rows.length) { upsert(rows.slice().sort((a, b) => a[0] - b[0])); if (bars.length < st.cnt) loadOlder(); }
+    if (g === gen && rows.length) { upsert(rows.slice().sort((a, b) => a[0] - b[0])); applyView(); if (bars.length < st.cnt) loadOlder(); }
   } catch (e) { /* trình duyệt chặn thì dùng ảnh chụp từ websocket */ }
 }
 
@@ -702,6 +702,7 @@ async function loadHistory(g) {
 function connect(keep) {
   stop();
   const g = ++gen;
+  if (!keep && viewReady) viewPend = null;
   if (!keep) { dSel = -1; dPend = null; bars = []; offset = 0; noOlder = false; lastTradeTs = lastPriceTs = 0; ys.lock = null; ys.vpp = ys.mpp = null; sc = null; draw(); side(); }
   $('err').style.display = 'none';
   if (!keep) status(`Đang kết nối ${EX().name}…`, '#999');
@@ -746,7 +747,7 @@ function demo() {
     const o = p, c = o + (Math.random() - .5) * (spike ? 9 : 2.5), h = Math.max(o, c) + Math.random() * 1.5, l = Math.min(o, c) - Math.random() * 1.5;
     rows.push([t, o, h, l, c, v]); p = c; t += tfm;
   }
-  upsert(rows);
+  upsert(rows); applyView();
   demoT = setInterval(() => { const b = bars[bars.length - 1]; const c = b.c + (Math.random() - .5); upsert([[b.t, b.o, Math.max(b.h, c), Math.min(b.l, c), c, b.v + Math.random() * 3]]); }, 1000);
 }
 
@@ -769,6 +770,34 @@ function view() {
   return bars.slice(end - n, end);
 }
 let slotW = 8, loadingOld = false, noOlder = false;
+// Trạng thái màn hình (vị trí cuộn, thu phóng, tỉ lệ các trục): lưu lại để mở lại ở máy nào cũng y như lần cuối, chỉ giá là mới
+let viewPend = st.view && typeof st.view === 'object' ? st.view : null, viewReady = false;
+function viewSnap() {
+  const v = view(), back = offset > 0 && v.length;
+  return {off: back ? 0 : offset, rt: back ? v[v.length - 1].t : null,
+    lock: ys.lock ? (back ? {top: ys.lock.top, ppx: ys.lock.ppx} : {ppx: ys.lock.ppx}) : null, vpp: ys.vpp, mpp: ys.mpp};
+}
+function applyView() {
+  viewReady = true;
+  const v = viewPend; viewPend = null; if (!v || !bars.length) return;
+  draw();
+  if (v.rt != null) { const i = bars.findIndex(b => b.t >= v.rt); offset = i < 0 ? 0 : bars.length - 1 - i; }
+  else offset = +v.off || 0;
+  offset = Math.max(minOff(), Math.min(maxOff(), offset));
+  if (v.lock && v.lock.ppx > 0) { const h = Math.max(1, lastS.ph - 8), c = bars[bars.length - 1].c; ys.lock = {ppx: v.lock.ppx, top: v.lock.top != null ? v.lock.top : c + v.lock.ppx * h / 2}; }
+  ys.vpp = v.vpp || null; ys.mpp = v.mpp || null;
+  // Khung giá đã lưu không còn chứa nến nào đang xem (giá đã chạy xa) thì để trục giá tự căn
+  if (ys.lock) { const vb = view(), h = Math.max(1, lastS.ph - 8), lo = ys.lock.top - ys.lock.ppx * h;
+    if (!vb.some(b => b.h >= lo && b.l <= ys.lock.top)) ys.lock = null; }
+  draw();
+}
+setTimeout(() => { if (!viewReady && bars.length) applyView(); }, 8000);
+setInterval(() => {
+  if (!viewReady || viewPend || !bars.length) return;
+  const s = viewSnap(); if (JSON.stringify(s) === JSON.stringify(st.view)) return;
+  st.view = s; save();
+}, 1000);
+
 // Tải thêm nến cũ khi kéo tới mép trái
 async function loadOlder() {
   if (loadingOld || noOlder || !bars.length || demoT) return;
