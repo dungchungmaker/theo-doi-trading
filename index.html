@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1d1f22">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Nến theo khối lượng</title>
+<meta name="claude:search" content="Biểu đồ nến trực tiếp nhiều khung thời gian (1 phút đến 1 tuần) kèm chỉ báo Volume Profile, MACD, RSI, EMA, Bollinger Bands và VWAP của vàng token XAUTUSDT trên sàn Bitget, trong đó độ rộng mỗi cây nến tỉ lệ với khối lượng giao dịch và nến khối lượng lớn có màu đậm hơn. Người xem theo dõi giá, phóng to thu nhỏ, kéo xem lịch sử và nhận đánh dấu khi khối lượng tăng đột biến. Giống biểu đồ equivolume hoặc candlevolume.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#eceef1);--mute:light-dark(#5d6168,#9aa0a8);--line:light-dark(#d6d8dc,#2c2f34);--acc:#ff4f00;--up:#0b8f5a;--dn:#d8323f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:16px clamp(12px,3vw,28px) 8px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.05;margin:0;font-weight:600}
+#price{font-size:clamp(24px,4vw,36px);font-weight:500;font-variant-numeric:tabular-nums}
+#chg{font-weight:500}#symForm{display:flex;gap:6px}#symIn{font:inherit;font-size:16px;min-height:40px;width:170px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-transform:uppercase}#symIn::placeholder{text-transform:none}#favs{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}#favs button{min-height:34px;font-size:14px;padding:2px 10px;border-radius:16px}#favs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}label.exl{font-size:14px}#mktTag{font-size:14px;padding:4px 10px;border-radius:14px;background:var(--line)}#mktTag.fut{background:#ff4f00;color:#fff}
+#status{margin-inline-start:auto;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+#dot{width:9px;height:9px;border-radius:50%;background:#999}
+a{color:inherit}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:0 clamp(12px,3vw,28px) 20px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+body.wide main{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}body.wide header,body.wide main{padding-inline:8px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#wrap{position:relative;height:min(86vh,1000px);min-height:460px;touch-action:none;cursor:crosshair}
+canvas{display:block;width:100%;height:100%}
+#lens{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:default}#lens[hidden]{display:none}#lensCv{border-radius:50%;border:3px solid #ff4f00;box-shadow:0 10px 40px #0005;background:var(--panel)}#lensInfo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;font-variant-numeric:tabular-nums;box-shadow:0 4px 18px #0003;min-width:260px}#lensInfo div{display:flex;justify-content:space-between;gap:14px}#lensInfo span:first-child{color:var(--mute)}#lensX{position:absolute;top:4px;right:4px;width:40px;height:40px;min-height:40px;border-radius:50%;font-size:22px;line-height:1;padding:0;z-index:1}
+#tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;display:none;box-shadow:0 4px 18px #0002;white-space:nowrap}
+#tfs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}#tfs button{min-width:44px;font-weight:500;border-color:transparent;background:transparent}#tfs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#inds{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}#inds label{gap:6px;padding:6px 10px;min-height:40px;border:1px solid var(--line);border-radius:20px;color:var(--ink);cursor:pointer}#inds input{width:16px;height:16px;accent-color:var(--acc);margin:0}
+#src{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}#src strong{font-weight:600}#src label{color:var(--ink)}#srTxt{color:var(--mute);font-size:13px}#srAddB[aria-pressed=true]{background:#0b8f5a;color:#fff;border-color:#0b8f5a}
+#vpc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:light-dark(#f3f6ff,#1a2030);font-size:14px}#vpc strong{font-weight:600}#vpTxt{color:var(--mute)}#vpPick[aria-pressed=true]{background:#2962ff;color:#fff;border-color:#2962ff}#wrap.pick{cursor:col-resize}
+#ctrl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}
+label{display:flex;align-items:center;gap:6px;color:var(--mute)}
+select,button{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#live{border-color:var(--acc);color:var(--acc)}
+aside{display:flex;flex-direction:column;gap:12px}
+aside .box{padding:14px}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:end}
+#spikes{list-style:none;margin:0;padding:0;font-size:14px;font-variant-numeric:tabular-nums;max-height:330px;overflow-y:auto}
+#spikes li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#spikes li:last-child{border:0}
+.x{font-weight:600;color:var(--acc)}
+.legend{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:16px;height:12px;border-radius:2px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+#err{display:none;position:absolute;inset:0;place-content:center;text-align:center;padding:20px;gap:10px;background:var(--panel)}
+
+/* Bố cục kiểu sàn giao dịch: thanh công cụ trên, công cụ vẽ bên trái, biểu đồ giữa, danh sách theo dõi bên phải */
+body{font-size:14px}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 8px;background:var(--panel);border-bottom:1px solid var(--line);min-height:46px}
+#top select,#top button,#top input{min-height:34px;font-size:14px}
+#symIn{width:130px}#symName{font-size:16px;font-weight:600;padding:0 4px}
+.sep{width:1px;height:24px;background:var(--line);margin:0 4px}.grow{flex:1}
+#tfs{display:flex;gap:2px;padding:0;border:0}#tfs button{min-width:36px;padding:2px 6px;border-color:transparent;background:transparent;font-weight:500}#tfs button[aria-pressed=true]{background:var(--line);color:var(--acc)}
+.tbtn{border-color:transparent;background:transparent;padding:2px 8px}.tbtn:hover,#tfs button:hover,#tools button:hover{background:var(--line)}
+#price{font-size:18px;font-weight:600}#chg{font-size:13px}
+#status{margin:0 0 0 6px;font-size:12px;max-width:260px;padding:3px 8px;border-radius:12px;background:var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex}#stxt{overflow:hidden;text-overflow:ellipsis}#top{flex-wrap:wrap;row-gap:2px}#top>*{flex-shrink:0}#symForm button{display:none}#chg{white-space:nowrap}
+.pop{margin:0;position:fixed;inset:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);box-shadow:0 10px 30px #0003;padding:0;max-width:min(560px,96vw)}
+.pop #src,.pop #vpc,.pop #ctrl,.pop #inds{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;border:0;background:transparent}
+.pop #inds label{border-radius:8px}.pop label{justify-content:space-between}
+main{display:grid;grid-template-columns:62px minmax(0,1fr) 280px;gap:0;padding:0}
+body.wide main{grid-template-columns:62px minmax(0,1fr)}body.wide main,body.wide header{padding-inline:0}
+#tools{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;background:var(--panel);border-right:1px solid var(--line)}
+#tools{gap:6px;overflow-y:auto;max-height:calc(100vh - var(--hh,48px));position:sticky;top:var(--hh,48px)}#tools button{width:56px;height:auto;min-height:48px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;border-color:transparent;background:transparent;line-height:1.1}#tools button b{font-size:18px;font-weight:400}#tools button small{font-size:10px;white-space:nowrap;color:inherit}#tools button:disabled{opacity:.35;cursor:default}
+#tools button[aria-pressed=true]{background:var(--acc);color:#fff}#tools hr{width:24px;border:0;border-top:1px solid var(--line);margin:4px 0}
+#chartBox{border-radius:0;border:0}
+#wrap{height:calc(100vh - var(--hh,48px));min-height:420px}
+aside{gap:0;border-left:1px solid var(--line);background:var(--panel);height:calc(100vh - var(--hh,48px));overflow-y:auto;position:sticky;top:var(--hh,48px)}
+aside .box{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px}
+#favs{display:flex;flex-direction:column;gap:2px;flex-basis:auto}#favs button{justify-content:flex-start;text-align:left;border-radius:6px;border-color:transparent;background:transparent;min-height:32px}#favs button[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:600}
+details.note summary{cursor:pointer;font-weight:600;color:var(--ink)}
+@media(max-width:900px){main{grid-template-columns:62px minmax(0,1fr)}aside{display:none}}
+#dBar{position:absolute;z-index:6;display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px #0003}#dBar[hidden]{display:none}#dBar button{min-height:30px;font-size:13px;padding:2px 8px;border-color:transparent;background:transparent;white-space:nowrap}#dBar button:hover{background:var(--line)}#dBar button[aria-pressed=true]{color:var(--acc)}#bDel{color:var(--dn)}#bColI{font-size:15px}
+
+/* Điện thoại: thanh công cụ vẽ nằm dưới cùng, danh sách theo dõi mở dạng ngăn kéo */
+#tbar{display:contents}
+@media(max-width:700px){
+#top{padding:4px 6px;gap:4px}
+#symIn{width:96px}#symName{font-size:15px}#stxt{display:none}#status{padding:3px 6px;margin:0}
+#tbar{display:flex;align-items:center;gap:4px;order:10;flex:1 1 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#tbar::-webkit-scrollbar{display:none}#tbar>*{flex-shrink:0}#tbar .sep:first-child{display:none}
+#tfs{flex-wrap:nowrap}#tfs button{min-width:38px}
+#top .grow{display:none}#price{margin-left:auto;font-size:17px}
+main,body.wide main{grid-template-columns:minmax(0,1fr)}
+#tools{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:25;flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;padding:2px 4px calc(2px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);scrollbar-width:none}#tools::-webkit-scrollbar{display:none}
+#tools button{flex-shrink:0;width:58px;min-height:50px}#tools hr{width:1px;height:28px;border:0;border-left:1px solid var(--line);margin:0 2px;flex-shrink:0}
+#wrap{height:calc(100dvh - var(--hh,48px) - 56px - env(safe-area-inset-bottom));min-height:300px}
+aside,body.wide aside{display:none}
+body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48px);bottom:calc(56px + env(safe-area-inset-bottom));height:auto;width:min(300px,86vw);box-shadow:-10px 0 30px #0004}
+.pop{left:4px!important;right:4px;width:auto;max-width:none;max-height:70dvh;overflow-y:auto}
+#tip{font-size:12px;padding:6px 8px}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <form id="symForm" autocomplete="off"><input id="symIn" list="symList" placeholder="🔍 Tìm mã" aria-label="Chọn mã" spellcheck="false"><datalist id="symList"></datalist><button type="submit">Xem</button></form>
+  <strong id="symName">XAUTUSDT</strong><span id="mktTag"></span>
+  <span id="status"><span id="dot"></span><span id="stxt">Đang kết nối Bitget…</span></span>
+  <div id="tbar"><span class="sep"></span>
+  <div id="tfs" role="group" aria-label="Khung thời gian"></div><span id="tfname" hidden>1 phút</span>
+  <span class="sep"></span>
+  <button type="button" class="tbtn" popovertarget="pInd">ƒx Chỉ báo ▾</button>
+  <button type="button" class="tbtn" popovertarget="pSr">Hỗ trợ / Kháng cự ▾</button>
+  <button type="button" class="tbtn" popovertarget="pVp">Volume Profile ▾</button>
+  <button type="button" class="tbtn" popovertarget="pSet">⚙ Cài đặt ▾</button></div>
+  <span class="grow"></span>
+  <span id="price">–</span><span id="chg"></span>
+  <a id="home" href="#" hidden>← Trang chính</a>
+</header>
+<div id="pInd" popover class="pop"><div id="inds" role="group" aria-label="Chỉ báo"></div></div>
+<div id="pSr" popover class="pop">
+  <div id="src">
+    <strong>Hỗ trợ / Kháng cự</strong>
+    <label><input type="checkbox" id="srAuto"> Tự động tìm</label>
+    <button id="srAddB" type="button">+ Vẽ vùng của tôi</button>
+    <button id="srClr" type="button">Xóa vùng tự vẽ</button>
+    <span id="srTxt">Vùng lấy từ thân tới râu nến. Chấm đặc: râu chạm vùng rồi bật lại; chấm cam rỗng: nến đóng cửa trong vùng. Nắm đầu trái của vùng để dời, kéo mép trên hoặc dưới để nới, thu (vùng tự động sẽ thành vùng của anh/chị). Bấm đúp vào vùng tự vẽ để xóa.</span>
+  </div>
+</div>
+<div id="pVp" popover class="pop">
+  <div id="vpc">
+    <strong>Volume Profile</strong>
+    <label>Phạm vi <select id="vpMode"><option value="all">Tổng thể (khung đang xem)</option><option value="range">Khoảng tự chọn</option><option value="both">Cả hai</option></select></label>
+    <button id="vpPick" type="button">Chọn khoảng trên biểu đồ</button>
+    <button id="vpClear" type="button" hidden>Xóa khoảng</button>
+    <label>Số mức giá <select id="vpRows"><option>24</option><option>48</option><option>96</option></select></label>
+    <label>Vùng giá trị <select id="vpVA"><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option></select></label>
+    <span id="vpTxt"></span>
+  </div>
+</div>
+<div id="pSet" popover class="pop">
+  <div id="ctrl">
+    <label>Sàn <select id="exSel"><option value="bitget">Bitget</option><option value="binance">Binance</option></select></label>
+    <label>Thị trường <select id="mkt"><option value="spot">Spot</option><option value="fut">Hợp đồng USDT</option></select></label>
+    <label>Số nến <select id="cnt"><option>60</option><option selected>120</option><option>240</option><option>480</option><option>960</option><option>1920</option><option>3840</option></select></label>
+    <label>Độ rộng nến <select id="wmode"><option value="lin">Tỉ lệ thẳng với khối lượng</option><option value="sqrt">Căn bậc hai (dịu hơn)</option></select></label>
+    <label>Đột biến khi ≥ <select id="k"><option value="2">2×</option><option value="2.5">2,5×</option><option value="3" selected>3×</option><option value="4">4×</option><option value="5">5×</option></select> TB 20 nến</label>
+  </div>
+</div>
+<main>
+  <nav id="tools" aria-label="Công cụ">
+    <button type="button" data-t="srAddB" title="Vẽ vùng hỗ trợ / kháng cự (bấm vào một cây nến)"><b>▭</b><small>Vẽ vùng</small></button>
+    <button type="button" data-t="vpPick" title="Chọn khoảng Volume Profile (kéo qua các nến)"><b>⇹</b><small>Khoảng VP</small></button>
+    <button type="button" data-t="srClr" title="Xóa các vùng tự vẽ"><b>⌫</b><small>Xóa vùng</small></button>
+    <hr>
+    <button type="button" id="dH" title="Vẽ đoạn ngang: bấm điểm đầu rồi bấm điểm cuối (giữ cùng mức giá)"><b>─</b><small>Ngang</small></button>
+    <button type="button" id="dT" title="Vẽ đường xu hướng: bấm điểm đầu rồi bấm điểm cuối"><b>╱</b><small>Xu hướng</small></button>
+    <button type="button" id="dB" title="Vẽ hộp đánh dấu vùng: bấm một góc rồi bấm góc đối diện"><b>▢</b><small>Hộp</small></button>
+    <button type="button" id="dCol" title="Đổi màu nét vẽ đang chọn" disabled><b id="dColI" style="color:#2962ff">●</b><small>Màu</small></button>
+    <button type="button" id="dExt" title="Kéo dài đường hoặc hộp đang chọn sang mép phải" disabled><b>↦</b><small>Kéo dài</small></button>
+    <button type="button" id="dMag" title="Nam châm: điểm vẽ tự bám vào giá Mở/Cao/Thấp/Đóng của nến gần nhất"><b>⊙</b><small>Nam châm</small></button>
+    <button type="button" id="dClr" title="Xóa tất cả đường đã vẽ của mã này"><b>✕</b><small>Xóa đường</small></button>
+    <hr>
+    <button type="button" data-t="auto" title="Tự căn lại tỉ lệ"><b>⤢</b><small>Căn tỉ lệ</small></button>
+    <button type="button" data-t="live" title="Về nến mới nhất"><b>⇥</b><small>Nến mới</small></button>
+    <hr>
+    <button type="button" data-t="wide" title="Ẩn / hiện cột bên phải"><b>◫</b><small>Cột phải</small></button>
+    <div hidden><button id="auto" type="button" hidden>Tự căn lại tỉ lệ</button><button id="live" hidden>Về nến mới nhất</button><button id="wide" type="button">Mở rộng biểu đồ</button></div>
+  </nav>
+  <section class="box" id="chartBox">
+    <div id="wrap"><canvas id="cv"></canvas><div id="tip"></div>
+      <div id="dBar" hidden><button type="button" id="bCol" title="Đổi màu"><span id="bColI">●</span> Màu</button><button type="button" id="bExt" title="Kéo dài sang phải">↦ Kéo dài</button><button type="button" id="bDel" title="Xóa">🗑 Xóa</button></div>
+      <div id="lens" hidden><button id="lensX" type="button" aria-label="Đóng">×</button><canvas id="lensCv"></canvas><div id="lensInfo"></div></div>
+      <div id="err"><p id="errmsg">Không kết nối được Bitget.</p><p><button id="retry">Thử lại</button> <button id="demo">Xem dữ liệu mẫu</button></p></div>
+    </div>
+  </section>
+  <aside>
+    <div class="box">
+      <h2>Danh sách theo dõi</h2>
+      <div id="favs"></div>
+    </div>
+    <div class="box">
+      <h2>Nến hiện tại</h2>
+      <dl class="kv" id="now"></dl>
+      <div class="legend">KL nhỏ <i id="lg1"></i><i id="lg2"></i><i id="lg3"></i><i id="lg4"></i> KL lớn</div>
+      <div class="legend">Cột KL đột biến: <i style="background:#8a9099"></i> mua (tăng) <i style="background:#111214"></i> xả (giảm)</div>
+    </div>
+    <div class="box">
+      <h2>Khối lượng đột biến gần đây</h2>
+      <ul id="spikes"><li style="display:block;cursor:auto;color:var(--mute)">Chưa có</li></ul>
+    </div>
+    <details class="box note"><summary>Hướng dẫn</summary><p>Nến càng rộng là càng nhiều hợp đồng khớp; màu càng đậm là khối lượng càng cao. Dấu ▲ cam là khối lượng đột biến. Kéo biểu đồ để xem nến cũ (tự tải thêm), lăn chuột để phóng to, thu nhỏ. Kéo hoặc lăn chuột trên cột số bên phải để giãn riêng giá, khối lượng hay MACD; bấm đúp để trở về tự động. Kéo thanh ngang giữa giá và khối lượng để đổi chiều cao. Dữ liệu: API công khai của Bitget hoặc Binance.</p></details>
+  </aside>
+</main>
+<script>
+{
+// Đặt đường dẫn về web chính ở đây, ví dụ 'index.html'. Để trống thì ẩn nút.
+const HOME_URL = '';
+let SYM = 'XAUTUSDT';
+const base = () => SYM.replace(/USDT$/, '');
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap'), tip = $('tip');
+const TFS = [
+  ['1m','1 phút',60e3,'1min','1m'],['3m','3 phút',180e3,'3min','3m'],['5m','5 phút',300e3,'5min','5m'],
+  ['15m','15 phút',900e3,'15min','15m'],['30m','30 phút',1800e3,'30min','30m'],['1H','1 giờ',3600e3,'1h','1H'],
+  ['4H','4 giờ',14400e3,'4h','4H'],['12H','12 giờ',43200e3,'12h','12H'],['1D','1 ngày',86400e3,'1day','1D'],['1W','1 tuần',604800e3,'1week','1W']];
+const IND = [['ema20','EMA 20'],['ema50','EMA 50'],['bb','Bollinger Bands'],['vwap','VWAP'],['vp','Volume Profile'],['macd','MACD'],['rsi','RSI'],['sr','Hỗ trợ / Kháng cự']];
+const st = {ex:'bitget', sym:'XAUTUSDT', subK:1, mkt:'spot', cnt:120, wmode:'lin', k:3, tf:'1m', vpMode:'all', vpRows:48, vpVA:70, vpR:null};
+try { Object.assign(st, JSON.parse(localStorage.getItem('xautvol') || '{}')); } catch (e) {}
+SYM = String(st.sym || 'XAUTUSDT').toUpperCase();
+st.srMan = st.srMan && typeof st.srMan === 'object' ? st.srMan : {}; if (st.srAuto == null) st.srAuto = true;
+if (!st.srOn1) { st.srOn1 = 1; if (st.ind) st.ind.sr = true; st.srAuto = true; }
+st.ind = Object.assign({sr: true, ema20:true, ema50:false, bb:false, vwap:false, vp:true, macd:true, rsi:false}, st.ind);
+for (const id of ['mkt','cnt','wmode','k','vpMode','vpRows','vpVA']) $(id).value = String(st[id]);
+const tfOf = () => TFS.find(t => t[0] === st.tf) || TFS[0];
+$('tfs').innerHTML = TFS.map(t => `<button type="button" data-tf="${t[0]}" title="${t[1]}">${t[0]}</button>`).join('');
+function mktUI() { const f = st.mkt !== 'spot'; $('mktTag').textContent = (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
+// Chọn mã: danh sách tải từ sàn, kèm các mã hay dùng
+const FAVS = [['XAUTUSDT', 'Vàng XAUT'], ['PAXGUSDT', 'Vàng PAXG'], ['BTCUSDT', 'BTC'], ['ETHUSDT', 'ETH'], ['SOLUSDT', 'SOL'], ['BNBUSDT', 'BNB'], ['XRPUSDT', 'XRP'], ['DOGEUSDT', 'DOGE']];
+// Nguồn dữ liệu: Bitget hoặc Binance (API công khai, chạy thẳng trong trình duyệt)
+const EXS = {
+  bitget: {
+    name: 'Bitget',
+    hist: (end, limit) => st.mkt === 'spot'
+      ? `https://api.bitget.com/api/v2/spot/market/${end ? 'history-candles' : 'candles'}?symbol=${SYM}&granularity=${tfOf()[3]}&limit=${end ? 200 : limit || 1000}${end ? '&endTime=' + end : ''}`
+      : `https://api.bitget.com/api/v2/mix/market/${end ? 'history-candles' : 'candles'}?symbol=${SYM}&productType=USDT-FUTURES&granularity=${tfOf()[4]}&limit=${end ? 200 : limit || 1000}${end ? '&endTime=' + end : ''}`,
+    rows: j => Array.isArray(j.data) ? j.data : [],
+    ws: () => 'wss://ws.bitget.com/v2/ws/public',
+    open(sock) {
+      const it = st.mkt === 'spot' ? 'SPOT' : 'USDT-FUTURES';
+      sock.send(JSON.stringify({op:'subscribe', args:[{instType: it, channel:'candle' + tfOf()[4], instId:SYM}, {instType: it, channel:'trade', instId:SYM}]}));
+      return setInterval(() => sock.readyState === 1 && sock.send('ping'), 25000);
+    },
+    parse(m) {
+      if (m.event === 'error') return {error: m.msg || ''};
+      if (!Array.isArray(m.data)) return null;
+      if (m.arg && m.arg.channel === 'trade') return m.action === 'snapshot' ? {} : {trades: m.data.map(t => ({ts: +t.ts, price: +t.price, size: +t.size}))};
+      return {candles: m.data, ts: m.ts};
+    },
+    lists: [['spot', 'https://api.bitget.com/api/v2/spot/public/symbols', j => (j.data || []).filter(x => x.status == null || x.status === 'online').map(x => x.symbol)],
+            ['fut', 'https://api.bitget.com/api/v2/mix/market/contracts?productType=USDT-FUTURES', j => (j.data || []).filter(x => x.symbolStatus == null || x.symbolStatus === 'normal').map(x => x.symbol)]]
+  },
+  binance: {
+    name: 'Binance',
+    hist: (end, limit) => `https://${st.mkt === 'spot' ? 'api.binance.com/api/v3' : 'fapi.binance.com/fapi/v1'}/klines?symbol=${SYM}&interval=${tfOf()[0].toLowerCase()}&limit=${end ? 1000 : limit || 1000}${end ? '&endTime=' + end : ''}`,
+    rows: j => Array.isArray(j) ? j : [],
+    ws: () => `wss://${st.mkt === 'spot' ? 'stream.binance.com:9443' : 'fstream.binance.com'}/stream?streams=${SYM.toLowerCase()}@kline_${tfOf()[0].toLowerCase()}/${SYM.toLowerCase()}@aggTrade`,
+    open() { return 0; },
+    parse(m) {
+      const d = m.data; if (!d) return m.code ? {error: m.msg || ''} : null;
+      if (d.e === 'aggTrade') return {trades: [{ts: +d.T, price: +d.p, size: +d.q}]};
+      if (d.e === 'kline') { const k = d.k; return {candles: [[k.t, k.o, k.h, k.l, k.c, k.v]], ts: d.E}; }
+      return null;
+    },
+    lists: [['spot', 'https://api.binance.com/api/v3/ticker/price', j => (Array.isArray(j) ? j : []).map(x => x.symbol)],
+            ['fut', 'https://fapi.binance.com/fapi/v1/ticker/price', j => (Array.isArray(j) ? j : []).map(x => x.symbol)]]
+  }
+};
+const EX = () => EXS[st.ex] || EXS.bitget;
+const symSets = {spot: null, fut: null}, extraFav = [];
+function favUI() {
+  const list = FAVS.concat(st.mkt === 'fut' ? extraFav : []);
+  $('favs').innerHTML = list.map(([k, t]) => `<button type="button" data-s="${k}" title="${k}">${t}</button>`).join('');
+  for (const b of $('favs').children) b.setAttribute('aria-pressed', b.dataset.s === SYM);
+  const set = symSets[st.mkt];
+  if (set) $('symList').innerHTML = [...set].sort().map(x => `<option value="${x}">`).join('');
+}
+async function loadSymbols() {
+  const ex = st.ex;
+  symSets.spot = symSets.fut = null; favUI();
+  for (const [k, url, pick] of EX().lists) {
+    try {
+      const j = await (await fetch(url)).json();
+      if (ex !== st.ex) return;
+      symSets[k] = new Set(pick(j).filter(x => /USDT$/.test(x)));
+    } catch (e) { symSets[k] = null; }
+  }
+  // Hợp đồng vàng và bạc thế giới (bám XAUUSD, XAGUSD) nếu sàn có niêm yết
+  extraFav.length = 0;
+  if (symSets.fut) for (const [k, t] of [['XAUUSDT', 'Vàng thế giới XAU'], ['XAGUSDT', 'Bạc thế giới XAG']]) if (symSets.fut.has(k)) extraFav.push([k, t]);
+  favUI();
+  // Mã đang xem không có trên sàn này thì chuyển sang mã vàng có sẵn
+  if (!(symSets[st.mkt] && symSets[st.mkt].has(SYM)) && !(symSets.spot && symSets.spot.has(SYM)) && !(symSets.fut && symSets.fut.has(SYM))) {
+    const g = extraFav[0] ? [extraFav[0][0], 'fut'] : ['PAXGUSDT', 'spot'];
+    if (symSets.spot || symSets.fut) pickSym(g[0], g[1]);
+  } else if (symSets[st.mkt] && !symSets[st.mkt].has(SYM)) pickSym(SYM);
+}
+function pickSym(sym, mkt) {
+  sym = String(sym || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!sym) return;
+  if (!sym.endsWith('USDT')) sym += 'USDT';
+  if (mkt) { st.mkt = mkt; $('mkt').value = mkt; }
+  const set = symSets[st.mkt];
+  if (set && !set.has(sym)) {
+    const other = st.mkt === 'spot' ? 'fut' : 'spot';
+    if (symSets[other] && symSets[other].has(sym)) { st.mkt = other; $('mkt').value = other; }
+    else { status(`${EX().name} không có mã ${sym}`, 'var(--dn)'); return; }
+  }
+  SYM = st.sym = sym; st.vpR = null; save(); $('symIn').value = ''; mktUI(); closeLens(); connect();
+}
+$('exSel').value = st.ex;
+$('exSel').onchange = e => { st.ex = e.target.value; st.vpR = null; save(); mktUI(); closeLens(); connect(); loadSymbols(); };
+$('symForm').onsubmit = e => { e.preventDefault(); pickSym($('symIn').value); };
+$('symIn').addEventListener('change', e => { const v = e.target.value.toUpperCase(); const set = symSets[st.mkt]; if (set && set.has(v)) pickSym(v); });
+$('favs').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.body.classList.remove('mside'); const ex = extraFav.some(x => x[0] === b.dataset.s); pickSym(b.dataset.s, ex ? 'fut' : undefined); };
+function tfUI() { mktUI(); for (const b of $('tfs').children) b.setAttribute('aria-pressed', b.dataset.tf === st.tf); $('tfname').textContent = tfOf()[1]; }
+tfUI();
+$('inds').innerHTML = '<span style="align-self:center;color:var(--mute)">Chỉ báo</span>' + IND.map(([k, t]) => `<label><input type="checkbox" id="i-${k}" data-k="${k}"${st.ind[k] ? ' checked' : ''}>${t}</label>`).join('');
+$('inds').onchange = e => { const k = e.target.dataset.k; if (!k) return; st.ind[k] = e.target.checked; save(); draw(); side(); };
+$('tfs').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.tf === st.tf) return; st.tf = b.dataset.tf; save(); tfUI(); connect(); };
+// Thanh công cụ bên trái gọi các nút có sẵn; bảng chọn bật lên ngay dưới nút bấm
+$('tools').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) $(b.dataset.t).click(); };
+setInterval(() => { for (const b of $('tools').querySelectorAll('button[data-t]')) { const t = $(b.dataset.t); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') === 'true' || (b.dataset.t === 'wide' && (isPhone() ? document.body.classList.contains('mside') : !!st.wide))); if (b.dataset.t === 'auto' || b.dataset.t === 'live') b.disabled = t.hidden; } }, 300);
+for (const p of document.querySelectorAll('.pop')) p.addEventListener('toggle', e => {
+  if (e.newState !== 'open') return; const btn = document.querySelector(`[popovertarget="${p.id}"]`), r = btn.getBoundingClientRect();
+  p.style.top = r.bottom + 4 + 'px'; p.style.left = Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, r.left)) + 'px';
+});
+// Bấm nút vẽ / chọn khoảng thì đóng bảng chọn để thao tác trên biểu đồ
+for (const id of ['srAddB', 'vpPick']) $(id).addEventListener('click', () => { for (const p of document.querySelectorAll('.pop')) try { p.hidePopover(); } catch (x) {} });
+if (HOME_URL) { $('home').href = HOME_URL; $('home').hidden = false; }
+
+let bars = [];            // [{t,o,h,l,c,v}] tăng dần theo thời gian
+let offset = 0;           // số nến lùi lại so với nến mới nhất
+let ws = null, pingT = null, retryT = null, gen = 0, demoT = null, lastMsg = 0, clockOff = 0, syncing = false;
+let sc = null, ys = {lock: null, vpp: null, mpp: null}, lastS = {ph: 1, vTop: 1, vh: 1, m: 1, mh: 1}, priceView = {c: 0, r: 1}, axisX = 1e9, paneY = {}, axdrag = null;
+let srSel = null, dMode = null, dPend = null, dSel = -1, dDrag = null, dHits = [], xAtT = () => 0, tAtX = () => 0, pyG = () => 0, snapAt = null, mouse = null, srHits = [], srInfo = [], srTol = 0, srAdd = false, srdrag = null, priceAt = () => 0;
+let lastTradeTs = 0, lastPriceTs = 0;
+let lensIdx = -1, hoverSpike = null;
+let divY = 0, availH = 1, subBase = .24, ddrag = null, layout = [], hover = -1, vpInfo = {}, sel = null, selMode = false, rangeGeo = null, rdrag = null;
+const fmtS = v => Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3);
+
+const pdec = p => { const a = Math.abs(p); return a >= 100 ? 2 : a >= 1 ? 4 : a >= .01 ? 5 : 8; };
+const fmtP = p => p.toLocaleString('en-US', {minimumFractionDigits: pdec(refP || p), maximumFractionDigits: pdec(refP || p)});
+let refP = 0;
+const fmtV = v => v >= 1000 ? v.toLocaleString('en-US', {maximumFractionDigits:0}) : v.toLocaleString('en-US', {maximumFractionDigits:3});
+const fmtT = t => tfOf()[2] >= 864e5 ? new Date(t).toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'}) : new Date(t).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+const fmtDT = t => new Date(t).toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year: tfOf()[2] >= 864e5 ? 'numeric' : undefined});
+
+function save() { try { localStorage.setItem('xautvol', JSON.stringify(st)); } catch (e) {} }
+function status(txt, c) { $('stxt').textContent = txt; $('dot').style.background = c; $('status').title = txt; }
+
+// Hỗ trợ / kháng cự dạng VÙNG dựng từ nến: đỉnh lấy từ thân nến tới râu trên, đáy lấy từ râu dưới tới thân nến.
+// Vai trò theo giá thực tế: giá trên vùng là hỗ trợ, dưới vùng là kháng cự; đóng cửa xuyên vùng 2 nến liên tiếp thì đảo vai.
+const srKey = () => `${st.ex}:${st.mkt}:${SYM}:${st.tf}`;
+// Đường tự vẽ: lưu theo sàn + thị trường + mã, dùng chung mọi khung thời gian
+const dList = () => ((st.draws ||= {})[`${st.ex}:${st.mkt}:${SYM}`] ||= []);
+if (st.dMag == null) st.dMag = true;
+const srMan = () => {
+  const a = (st.srMan[srKey()] ||= []);
+  // Đổi các đường cũ (một mức giá) thành vùng
+  for (const m of a) if (m.top == null && m.p != null) { const w = m.p * .0006; m.top = m.p + w; m.bot = m.p - w; delete m.p; }
+  return a;
+};
+const srHid = () => ((st.srHid ||= {})[srKey()] ||= []);
+function srCompute(i0, i1) {
+  const a = Math.max(0, i0 - 300), list = bars.slice(a, i1 + 1);
+  if (list.length < 15) return {tol: 0, auto: []};
+  let rs = 0; for (const b of list) rs += b.h - b.l;
+  const avg = rs / list.length, tol = Math.max(avg * .6, list[list.length - 1].c * .0004), L = list.length > 60 ? 5 : 3, piv = [];
+  for (let i = L; i < list.length - L; i++) {
+    const b = list[i]; let isH = true, isL = true;
+    for (let j = i - L; j <= i + L; j++) { if (j === i) continue; if (list[j].h > b.h) isH = false; if (list[j].l < b.l) isL = false; }
+    const bt = Math.max(b.o, b.c), bb = Math.min(b.o, b.c), cap = avg * 1.2;
+    if (isH) piv.push({p: b.h, top: b.h, bot: Math.max(bt, b.h - cap), i: a + i, k: -1});
+    if (isL) piv.push({p: b.l, top: Math.min(bb, b.l + cap), bot: b.l, i: a + i, k: 1});
+  }
+  piv.sort((x, y) => x.p - y.p);
+  const cl = [];
+  for (const q of piv) {
+    const c = cl[cl.length - 1];
+    if (c && q.p - c.p < tol) { c.sum += q.p; c.n++; c.p = c.sum / c.n; c.first = Math.min(c.first, q.i); c.last = Math.max(c.last, q.i); c.tops.push(q.top); c.bots.push(q.bot); c.mem.push(q); }
+    else cl.push({p: q.p, sum: q.p, n: 1, first: q.i, last: q.i, tops: [q.top], bots: [q.bot], mem: [q]});
+  }
+  // Vùng = trung vị thân/râu của các nến đỉnh/đáy trong cụm, không quá dày
+  const med = a => { const x = a.slice().sort((u, v) => u - v); return x[x.length >> 1]; };
+  for (const c of cl) {
+    c.top = med(c.tops); c.bot = med(c.bots);
+    if (c.top - c.bot > tol * 1.2) { const m = (c.top + c.bot) / 2; c.top = m + tol * .6; c.bot = m - tol * .6; }
+    if (c.top - c.bot < tol * .25) { c.top = c.p + tol * .15; c.bot = c.p - tol * .15; }
+  }
+  for (const c of cl) { c.mem.sort((x, y) => x.i - y.i); c.life = srLife(c.top, c.bot, c.mem); }
+  // Chỉ giữ vùng còn hiệu lực, hoặc bị phá ngay trong khung đang xem
+  const ok = c => c.life && (c.life.alive || c.life.end >= i0);
+  let auto = cl.filter(c => c.n >= 2 && ok(c)).sort((x, y) => (y.life.alive - x.life.alive) || y.n - x.n || y.last - x.last).slice(0, 6);
+  const now = list[list.length - 1].c, live = cl.filter(c => c.life && c.life.alive);
+  if (!auto.some(c => c.life.alive && c.bot > now)) { const up = live.filter(c => c.bot > now).sort((x, y) => x.p - y.p)[0]; if (up && !auto.includes(up)) auto.push(up); }
+  if (!auto.some(c => c.life.alive && c.top <= now)) { const dn = live.filter(c => c.top <= now).sort((x, y) => y.p - x.p)[0]; if (dn && !auto.includes(dn)) auto.push(dn); }
+  // Bỏ vùng chồng lên nhau quá nhiều
+  auto = auto.filter((c, k) => !auto.some((d, j) => j < k && c.bot < d.top && c.top > d.bot && (Math.min(c.top, d.top) - Math.max(c.bot, d.bot)) > .6 * (c.top - c.bot)));
+  return {tol, auto};
+}
+// Vòng đời một vùng: bắt đầu tại nến gốc (đỉnh/đáy), kéo dài sang phải tới khi bị phá.
+// Phá = 2 nến đóng cửa liên tiếp vượt hẳn qua vùng. Sau khi phá: nếu giá quay lại test từ phía bên kia
+// (râu chạm vùng rồi đóng cửa ra ngoài) trong 40 nến thì vùng đảo vai và kéo dài tiếp; không thì vùng dừng tại nến phá.
+// Còn đỉnh/đáy mới hình thành ở vùng sau khi đã dừng thì vùng bắt đầu lại từ đó.
+function srLife(top, bot, mem) {
+  const N = bars.length, segs = [], WAIT = 40;
+  let mi = 0, start = mem[0].i, role = mem[0].k, origin = mem[0];
+  while (true) {
+    let i = start + 1, brk = -1, seg = {s: start, role, o: origin};
+    segs.push(seg);
+    for (; i < N - 1; i++) {
+      const c = bars[i].c, c2 = bars[i + 1].c;
+      if (role > 0 ? (c < bot && c2 < bot) : (c > top && c2 > top)) { brk = i; break; }
+    }
+    if (brk < 0) return {segs, alive: true, end: N - 1};
+    seg.e = brk;
+    // Chờ test lại từ phía bên kia
+    let flip = -1, back = false;
+    for (let j = brk + 2; j < Math.min(N, brk + 2 + WAIT); j++) {
+      const b = bars[j];
+      if (role > 0 ? b.c > top : b.c < bot) { back = true; break; }
+      if (role > 0 ? (b.h >= bot && b.c < bot) : (b.l <= top && b.c > top)) { flip = j; break; }
+    }
+    const pending = flip < 0 && !back && brk + 2 + WAIT > N;
+    if (flip >= 0 || pending) { role = -role; start = brk; origin = null; seg.flipTo = role; if (pending) { segs.push({s: brk, role, pend: true}); return {segs, alive: true, end: N - 1}; } continue; }
+    // Không test lại: vùng hết hiệu lực. Tìm đỉnh/đáy mới ở vùng sau điểm phá
+    while (mi < mem.length && mem[mi].i <= brk) mi++;
+    if (mi >= mem.length) return {segs, alive: false, end: brk};
+    origin = mem[mi]; start = origin.i; role = origin.k; segs.push({gap: true});
+  }
+}
+function upsert(rows, msgTs) {
+  let changed = false;
+  for (const r of rows) {
+    const b = {t:+r[0], o:+r[1], h:+r[2], l:+r[3], c:+r[4], v:+r[5]};
+    if (!isFinite(b.t) || !isFinite(b.c)) continue;
+    const last = bars[bars.length - 1];
+    if (!last || b.t > last.t) { bars.push(b); if (last && offset > 0) offset++; }  // đang xem nến cũ thì giữ nguyên khung nhìn khi có nến mới
+    else if (b.t === last.t) {
+      // Nến đang chạy: không để gói nến đến chậm kéo giá/khối lượng lùi lại so với các lệnh khớp đã nhận
+      if (last.live) { b.v = Math.max(b.v, last.v); if (msgTs && msgTs < lastTradeTs) { b.c = last.c; b.h = Math.max(b.h, last.h); b.l = Math.min(b.l, last.l); } b.live = true; }
+      bars[bars.length - 1] = b;
+    }
+    else {
+      const i = bars.findIndex(x => x.t >= b.t);
+      if (bars[i].t === b.t) bars[i] = b; else { bars.splice(i, 0, b); if (lensIdx >= i) lensIdx++; }
+    }
+    changed = true;
+  }
+  if (bars.length > 20000) bars.splice(0, bars.length - 20000);
+  if (changed) schedule();
+}
+// Vẽ lại tối đa một lần mỗi khung hình, để nhiều lệnh khớp liên tiếp không làm trang ì
+let rafId = 0;
+function schedule() {
+  if (rafId) return;
+  const run = () => { if (!rafId) return; rafId = 0; calcSpikes(); followPrice(); draw(); side(); };
+  rafId = requestAnimationFrame(run); setTimeout(run, 120);
+}
+// Đang ở nến mới nhất mà trục giá bị khóa: dịch trục theo giá để giá hiện tại không chạy ra ngoài khung
+function followPrice() {
+  const b = bars[bars.length - 1]; if (!b || !ys.lock || offset > 0) return;
+  const h = Math.max(1, lastS.ph - 8), span = ys.lock.ppx * h, lo = ys.lock.top - span, m = span * .08;
+  if (b.c > ys.lock.top - m) ys.lock.top = b.c + m; else if (b.c < lo + m) ys.lock.top = b.c - m + span;
+}
+// Lệnh khớp trực tiếp: cập nhật nến đang chạy ngay lập tức
+function onTrades(list) {
+  const per = tfOf()[2];
+  for (const t of list.slice().sort((a, b) => a.ts - b.ts)) {
+    const ts = +t.ts, p = +(t.price ?? t.p), sz = +(t.size ?? t.sz);
+    if (!isFinite(p) || !isFinite(ts)) continue;
+    lastTradeTs = Math.max(lastTradeTs, ts); lastPriceTs = Date.now();
+    const last = bars[bars.length - 1]; if (!last) continue;
+    const start = Math.floor(ts / per) * per;
+    if (ts < last.t) continue;
+    if (per < 864e5 && start > last.t) { bars.push({t: start, o: p, h: p, l: p, c: p, v: sz || 0, live: true}); continue; }
+    if (per < 864e5 && start !== last.t) continue;
+    last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); last.v += sz || 0; last.live = true;
+  }
+  schedule();
+}
+
+// Trung bình khối lượng 20 nến trước đó, để phát hiện đột biến
+function calcSpikes() {
+  if (bars.length) refP = bars[bars.length - 1].c;
+  let sum = 0;
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    b.avg = i >= 5 ? sum / Math.min(i, 20) : 0;
+    b.mult = b.avg > 0 ? b.v / b.avg : 0;
+    sum += b.v;
+    if (i >= 20) sum -= bars[i - 20].v;
+  }
+  calcInd();
+}
+
+// Chỉ báo kỹ thuật, tính trên toàn bộ nến đã tải
+function calcInd() {
+  const n = bars.length, ema = (p, get, key) => { const k = 2 / (p + 1); let e = null, s = 0, cnt = 0;
+    for (let i = 0; i < n; i++) { const v = get(bars[i]); if (v == null) { bars[i][key] = null; continue; }
+      if (e == null) { s += v; if (++cnt === p) e = s / p; bars[i][key] = e; }
+      else { e = v * k + e * (1 - k); bars[i][key] = e; } } };
+  ema(20, b => b.c, 'ema20'); ema(50, b => b.c, 'ema50'); ema(12, b => b.c, 'e12'); ema(26, b => b.c, 'e26');
+  for (const b of bars) b.macd = b.e12 != null && b.e26 != null ? b.e12 - b.e26 : null;
+  ema(9, b => b.macd, 'sig');
+  for (const b of bars) b.hist = b.macd != null && b.sig != null ? b.macd - b.sig : null;
+  // Bollinger 20, 2
+  for (let i = 0; i < n; i++) {
+    if (i < 19) { bars[i].bbM = bars[i].bbU = bars[i].bbL = null; continue; }
+    let s = 0, q = 0; for (let j = i - 19; j <= i; j++) { s += bars[j].c; q += bars[j].c ** 2; }
+    const m = s / 20, sd = Math.sqrt(Math.max(0, q / 20 - m * m)); bars[i].bbM = m; bars[i].bbU = m + 2 * sd; bars[i].bbL = m - 2 * sd;
+  }
+  // RSI 14 (Wilder)
+  let ag = 0, al = 0;
+  for (let i = 0; i < n; i++) {
+    if (i === 0) { bars[i].rsi = null; continue; }
+    const d = bars[i].c - bars[i - 1].c, g = Math.max(d, 0), l = Math.max(-d, 0);
+    if (i <= 14) { ag += g / 14; al += l / 14; bars[i].rsi = i === 14 ? (al ? 100 - 100 / (1 + ag / al) : 100) : null; }
+    else { ag = (ag * 13 + g) / 14; al = (al * 13 + l) / 14; bars[i].rsi = al ? 100 - 100 / (1 + ag / al) : 100; }
+  }
+  // VWAP: khung dưới 1 ngày tính lại từ đầu mỗi ngày, khung ngày/tuần tính lũy kế
+  const daily = tfOf()[2] < 864e5; let pv = 0, vv = 0, day = '';
+  for (const b of bars) {
+    const d = new Date(b.t).toDateString();
+    b.vwapNew = daily && d !== day;
+    if (b.vwapNew) { pv = 0; vv = 0; day = d; }
+    pv += (b.h + b.l + b.c) / 3 * b.v; vv += b.v; b.vwap = vv ? pv / vv : null;
+  }
+}
+
+async function loadHistory(g) {
+  try {
+    const j = await (await fetch(EX().hist())).json(), rows = EX().rows(j);
+    if (g === gen && rows.length) { upsert(rows.slice().sort((a, b) => a[0] - b[0])); if (bars.length < st.cnt) loadOlder(); }
+  } catch (e) { /* trình duyệt chặn thì dùng ảnh chụp từ websocket */ }
+}
+
+// keep = true: chỉ nối lại luồng dữ liệu, giữ nguyên mọi thứ đang xem (vị trí kéo, tỉ lệ, kính lúp…)
+function connect(keep) {
+  stop();
+  const g = ++gen;
+  if (!keep) { dSel = -1; dPend = null; bars = []; offset = 0; noOlder = false; lastTradeTs = lastPriceTs = 0; ys.lock = null; ys.vpp = ys.mpp = null; sc = null; draw(); side(); }
+  $('err').style.display = 'none';
+  if (!keep) status(`Đang kết nối ${EX().name}…`, '#999');
+  loadHistory(g);
+  const ex = EX(), sock = ws = new WebSocket(ex.ws());
+  sock.onopen = () => { pingT = ex.open(sock); };
+  sock.onmessage = e => {
+    if (g !== gen || e.data === 'pong') return;
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    const r = ex.parse(m); if (!r) return;
+    if (r.error != null) { status(`${ex.name} báo lỗi: ${r.error}`, 'var(--dn)'); return; }
+    lastMsg = Date.now();
+    // Lệch giờ giữa máy và sàn, để đếm ngược đúng giờ sàn
+    const ets = r.ts || (r.trades && r.trades.length && r.trades[r.trades.length - 1].ts);
+    if (ets && Math.abs(ets - lastMsg) < 6e4) clockOff = clockOff ? clockOff * .9 + (ets - lastMsg) * .1 : ets - lastMsg;
+    if (r.trades) onTrades(r.trades);
+    if (r.candles) upsert(r.candles, r.ts);
+  };
+  sock.onclose = () => {
+    if (g !== gen) return;
+    clearInterval(pingT);
+    status('Mất kết nối, đang thử lại…', 'var(--acc)');
+    retryT = setTimeout(() => { if (g === gen) reconnect(); }, 3000);
+  };
+  setTimeout(() => {
+    if (g === gen && !bars.length) { $('errmsg').textContent = `Không nhận được dữ liệu ${SYM} từ ${EX().name}. Kiểm tra mã, thị trường (Spot/Hợp đồng) hoặc mạng rồi thử lại.`; $('err').style.display = 'grid'; }
+  }, 12000);
+}
+// Kết nối lại mà giữ nguyên dữ liệu đã có
+function reconnect() { connect(true); }
+function stop() {
+  gen++; clearInterval(pingT); clearTimeout(retryT); clearInterval(demoT);
+  if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} ws = null; }
+}
+
+function demo() {
+  stop(); $('err').style.display = 'none';
+  status('Dữ liệu mẫu, không phải giá thật', 'var(--acc)');
+  bars = []; const tfm = tfOf()[2]; let p = 4320, t = Math.floor(Date.now() / tfm) * tfm - 399 * tfm; const rows = [];
+  for (let i = 0; i < 400; i++) {
+    const spike = Math.random() < .03, v = (spike ? 6 + Math.random() * 6 : .4 + Math.random() * 1.6) * 20;
+    const o = p, c = o + (Math.random() - .5) * (spike ? 9 : 2.5), h = Math.max(o, c) + Math.random() * 1.5, l = Math.min(o, c) - Math.random() * 1.5;
+    rows.push([t, o, h, l, c, v]); p = c; t += tfm;
+  }
+  upsert(rows);
+  demoT = setInterval(() => { const b = bars[bars.length - 1]; const c = b.c + (Math.random() - .5); upsert([[b.t, b.o, Math.max(b.h, c), Math.min(b.l, c), c, b.v + Math.random() * 3]]); }, 1000);
+}
+
+// Màu: khối lượng càng lớn (theo thứ hạng trong khung nhìn) thì càng đậm
+function color(up, t, wick) {
+  const L = (up ? 74 : 78) - t * (up ? 50 : 46) - (wick ? 6 : 0);
+  const S = 40 + t * 50;
+  return `hsl(${up ? 152 : 354} ${S}% ${L}%)`;
+}
+for (const [i, t] of [[1, 0], [2, .35], [3, .7], [4, 1]]) $('lg' + i).style.background = `linear-gradient(90deg,${color(true, t)} 50%,${color(false, t)} 50%)`;
+
+// offset > 0: lùi về quá khứ; offset < 0: chừa khoảng trống bên phải nến mới nhất
+const maxOff = () => Math.max(0, bars.length - Math.min(st.cnt, bars.length));
+const minOff = () => -Math.floor(st.cnt * .6);
+function view() {
+  const pad = Math.max(0, -offset), n = Math.max(1, Math.min(st.cnt - pad, bars.length));
+  const end = Math.max(n, bars.length - Math.max(0, offset));
+  return bars.slice(end - n, end);
+}
+let slotW = 8, loadingOld = false, noOlder = false;
+// Tải thêm nến cũ khi kéo tới mép trái
+async function loadOlder() {
+  if (loadingOld || noOlder || !bars.length || demoT) return;
+  loadingOld = true; const g = gen, end = bars[0].t - 1;
+  const url = EX().hist(end);
+  status('Đang tải thêm nến cũ…', 'var(--acc)');
+  try {
+    const j = await (await fetch(url)).json();
+    if (g === gen) {
+      const rows = EX().rows(j).filter(r => +r[0] < bars[0].t).sort((a, b) => a[0] - b[0]);
+      if (!rows.length) noOlder = true; else { upsert(rows); if (bars.length < st.cnt + Math.max(0, offset)) setTimeout(loadOlder, 300); }
+    }
+  } catch (e) { noOlder = true; }
+  loadingOld = false;
+  if (g === gen) status(ws && ws.readyState === 1 ? 'Trực tiếp' : 'Đang kết nối…', ws && ws.readyState === 1 ? 'var(--up)' : '#999');
+}
+
+function draw() {
+  const dpr = devicePixelRatio || 1, W = wrap.clientWidth, H = wrap.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const th = document.documentElement.dataset.theme;
+  const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const mute = dark ? '#9aa0a8' : '#5d6168', line = dark ? '#2c2f34' : '#e3e5e8';
+  const F = '12px Geist,system-ui,sans-serif';
+  ctx.clearRect(0, 0, W, H);
+  layout = [];
+  const I = st.ind;
+  const locked = !!(ys.lock || ys.vpp || ys.mpp);
+  $('live').hidden = offset === 0 && !locked;
+  $('auto').hidden = !locked;
+  if (!bars.length) return;
+  const axisW = 70, timeH = 22, x0 = 6, plotW = W - axisW - x0, gap = 8;
+  // Chia khung: giá, khối lượng, MACD, RSI
+  const subs = [['vol', .24]]; if (I.macd) subs.push(['macd', .16]); if (I.rsi) subs.push(['rsi', .13]);
+  const base = subs.reduce((a, x) => a + x[1], 0), frac = Math.max(.12, Math.min(.72, base * st.subK));
+  subBase = base; for (const x of subs) x[1] = x[1] / base * frac;
+  const avail = H - timeH, pane = {};
+  let yy = avail;
+  for (let i = subs.length - 1; i >= 0; i--) { const h = Math.round(avail * subs[i][1]); yy -= h; pane[subs[i][0]] = {y: yy + gap, h: h - gap}; }
+  const priceH = yy - 4; divY = yy; availH = avail;
+  // Thanh kéo đổi chiều cao khung dưới
+  ctx.fillStyle = line; ctx.fillRect(x0 + plotW / 2 - 20, yy + 1, 40, 4);
+  // Thang độ rộng nến chỉ tính lại khi phóng to/thu nhỏ, đổi khung hoặc đổi kích thước.
+  // Khi kéo qua lại, nến giữ nguyên kích thước.
+  const minR = .08, gapR = .12, ratio = v => Math.min(st.wmode === 'sqrt' ? Math.sqrt(v) : v, 12);
+  const key = [st.cnt, plotW, st.wmode, st.tf, st.mkt].join();
+  const padN = Math.max(0, -offset), end = bars.length - 1 - Math.max(0, Math.min(offset, bars.length - 1));
+  if (!sc || sc.key !== key || sc.n < Math.min(st.cnt, bars.length) * .9) {
+    const ref = bars.slice(Math.max(0, end + 1 - st.cnt), end + 1), sorted = ref.map(b => b.v).sort((a, b) => a - b), med = sorted[sorted.length >> 1] || 1;
+    const total = ref.reduce((s2, b) => s2 + Math.max(ratio(Math.max(b.v, med * .02) / med), minR) + gapR, 0);
+    const n = Math.max(1, ref.length);
+    sc = {key, n, med, sorted, unit: plotW / Math.max(total, n * (1 + gapR) * .5), avgW: 0};
+    sc.avgW = total / n * sc.unit;
+  }
+  slotW = sc.avgW;
+  const pctl = v => { const a = sc.sorted; let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m] < v) l = m + 1; else h = m; } return a.length > 1 ? Math.min(1, l / (a.length - 1)) : 1; };
+  // Xếp nến từ phải sang trái với độ rộng cố định
+  let xr = x0 + plotW - padN * sc.avgW; const vbR = [], geoR = [];
+  for (let i = end; i >= 0 && xr > x0; i--) {
+    const b = bars[i], w = Math.max(ratio(Math.max(b.v, sc.med * .02) / sc.med), minR) * sc.unit, g = gapR * sc.unit, x = xr - w - g;
+    vbR.push(b); geoR.push({x, w, g, bx: x + g / 2, cx: x + g / 2 + w / 2}); xr = x;
+  }
+  const vb = vbR.reverse(), geo = geoR.reverse();
+  if (!vb.length) return;
+  let hi = -Infinity, lo = Infinity, vmax = 0;
+  for (const b of vb) { hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); vmax = Math.max(vmax, b.v); }
+  const pad = (hi - lo) * .08 || 1; hi += pad; lo -= pad;
+  // Trục giá bị khóa (sau khi kéo hoặc giãn) thì giữ nguyên, không tự căn lại
+  if (ys.lock) { hi = ys.lock.top; lo = hi - ys.lock.ppx * (priceH - 8); }
+  lastS.ph = priceH;
+  priceView = {c: (hi + lo) / 2, r: hi - lo};
+  axisX = x0 + plotW; paneY = {price: [0, yy]};
+  for (const k in pane) paneY[k] = [pane[k].y - gap / 2, pane[k].y + pane[k].h];
+  const py = p => 8 + (hi - p) / (hi - lo) * (priceH - 8);
+  priceAt = y => hi - (y - 8) / (priceH - 8) * (hi - lo);
+  pyG = py;
+  // Đổi thời gian <-> vị trí ngang (ngoài vùng nến thì nội suy theo độ rộng nến trung bình)
+  { const tf = tfOf()[2], n = vb.length, aw = sc.avgW;
+    xAtT = t => {
+      if (t <= vb[0].t) return geo[0].cx - (vb[0].t - t) / tf * aw;
+      if (t >= vb[n - 1].t) return geo[n - 1].cx + (t - vb[n - 1].t) / tf * aw;
+      let l = 0, h = n - 1; while (h - l > 1) { const m = (l + h) >> 1; if (vb[m].t <= t) l = m; else h = m; }
+      return geo[l].cx + (geo[h].cx - geo[l].cx) * (t - vb[l].t) / (vb[h].t - vb[l].t);
+    };
+    tAtX = x => {
+      if (x <= geo[0].cx) return vb[0].t - Math.round((geo[0].cx - x) / aw) * tf;
+      if (x >= geo[n - 1].cx) return vb[n - 1].t + Math.round((x - geo[n - 1].cx) / aw) * tf;
+      let best = 0; for (let k = 1; k < n; k++) if (Math.abs(geo[k].cx - x) < Math.abs(geo[best].cx - x)) best = k;
+      return vb[best].t;
+    };
+    // Nam châm: bám vào giá O/H/L/C của nến dưới con trỏ nếu đủ gần
+    snapAt = (x, y) => {
+      const t = tAtX(x); let p = priceAt(y);
+      if (st.dMag) { const b = vb.find(v => v.t === t); if (b) { let bd = 14; for (const v of [b.o, b.h, b.l, b.c]) { const d = Math.abs(py(v) - y); if (d < bd) { bd = d; p = v; } } } }
+      return {t, p};
+    };
+  }
+  const rank = new Map(vb.map(b => [b, pctl(b.v)]));
+  // Lưới giá
+  ctx.font = F; ctx.textBaseline = 'middle';
+  const step = niceStep((hi - lo) / 6);
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.fillStyle = mute;
+  for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) {
+    const y = Math.round(py(p)) + .5;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + plotW, y); ctx.stroke();
+    ctx.fillText(fmtP(p), x0 + plotW + 8, y);
+  }
+  for (const k in pane) { const y = Math.round(pane[k].y - gap / 2) + .5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + plotW, y); ctx.stroke(); }
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, priceH); ctx.clip();
+  // Volume profile (phía sau nến): tổng thể và/hoặc khoảng tự chọn
+  vpInfo = {}; rangeGeo = null;
+  if (I.vp) {
+    const N = +st.vpRows, VA = +st.vpVA / 100;
+    if (st.vpMode !== 'range') {
+      const vp = computeVP(vb, N, VA);
+      if (vp) { vpInfo.all = vp; drawVP(vp, x0 + plotW, plotW * .24, true, x0, x0 + plotW, py, 'POC'); }
+    }
+    if (st.vpMode !== 'all' && st.vpR) {
+      const sel = bars.filter(b => b.t >= st.vpR.a && b.t <= st.vpR.b), vp = computeVP(sel, N, VA);
+      if (vp) {
+        vpInfo.range = vp; vp.n = sel.length;
+        const ia = vb.findIndex(b => b.t >= st.vpR.a);
+        let ib = -1; for (let i = vb.length - 1; i >= 0; i--) if (vb[i].t <= st.vpR.b) { ib = i; break; }
+        if (ia >= 0 && ib >= ia) {
+          const L = geo[ia].cx, Rr = Math.max(geo[ib].cx, L + 2);
+          ctx.fillStyle = '#2962ff0d'; ctx.fillRect(L, 0, Rr - L, priceH);
+          ctx.strokeStyle = '#2962ff55'; ctx.lineWidth = 1; ctx.setLineDash([]);
+          for (const X of [L, Rr]) { ctx.beginPath(); ctx.moveTo(Math.round(X) + .5, 0); ctx.lineTo(Math.round(X) + .5, priceH); ctx.stroke(); }
+          ctx.setLineDash([]);
+          drawVP(vp, L, Math.max(30, (Rr - L) * .7), false, L, Rr, py, 'POC khoảng');
+          rangeGeo = {L, R: Rr, top: 0, strip: 18};
+          ctx.fillStyle = '#2962ff22'; ctx.fillRect(L, 0, Rr - L, 18);
+          ctx.fillStyle = '#2962ff'; ctx.font = '600 11px Geist,system-ui,sans-serif'; ctx.textAlign = 'center';
+          if (Rr - L > 60) ctx.fillText('⇔ kéo để dời', (L + Rr) / 2, 9);
+          ctx.textAlign = 'start'; ctx.font = '12px Geist,system-ui,sans-serif';
+          for (const X of [L, Rr]) { ctx.fillStyle = '#2962ff'; ctx.fillRect(X - 3, priceH / 2 - 18, 6, 36); ctx.fillStyle = '#fff'; ctx.fillRect(X - 1, priceH / 2 - 10, 2, 20); }
+        }
+      }
+    }
+  }
+  // Bollinger (nền mờ)
+  if (I.bb) {
+    ctx.fillStyle = '#5b8def18'; ctx.beginPath();
+    let s = false; vb.forEach((b, i) => { if (b.bbU == null) return; const X = geo[i].cx, Y = py(b.bbU); s ? ctx.lineTo(X, Y) : (ctx.moveTo(X, Y), s = true); });
+    for (let i = vb.length - 1; i >= 0; i--) if (vb[i].bbL != null) ctx.lineTo(geo[i].cx, py(vb[i].bbL));
+    ctx.fill();
+  }
+  // Nến và khối lượng
+  const V = pane.vol;
+  vb.forEach((b, i) => {
+    const {w, g, bx, cx} = geo[i], up = b.c >= b.o, t = rank.get(b);
+    ctx.strokeStyle = color(up, t, true); ctx.lineWidth = Math.max(1, Math.min(2, w * .15));
+    ctx.beginPath(); ctx.moveTo(cx, py(b.h)); ctx.lineTo(cx, py(b.l)); ctx.stroke();
+    const y1 = py(Math.max(b.o, b.c)), y2 = py(Math.min(b.o, b.c));
+    ctx.fillStyle = color(up, t);
+    ctx.fillRect(bx, y1, Math.max(w, 1), Math.max(y2 - y1, 1));
+    layout.push({b, x: bx - g / 2, w: w + g});
+  });
+  ctx.restore();
+  // Cột khối lượng, co giãn riêng theo trục khối lượng
+  // Thang tự động bỏ qua các cột đột biến, để cột bình thường không bị lùn đi
+  let vNorm = 0; for (const b of vb) if (!(b.mult >= st.k)) vNorm = Math.max(vNorm, b.v);
+  const vTop = ys.vpp ? ys.vpp * (V.h - 4) : (vNorm ? vNorm * 1.15 : vmax); lastS.vTop = vTop; lastS.vh = V.h;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, V.y - 1, W, V.h + 1); ctx.clip();
+  vb.forEach((b, i) => {
+    const {w, bx, cx} = geo[i], vh = Math.min(V.h - 2, b.v / vTop * (V.h - 4)), up = b.c >= b.o, spike = b.mult >= st.k, ww = Math.max(w, 1);
+    // Đột biến: xả (giảm) màu đen, mua (tăng) màu xám
+    ctx.fillStyle = spike ? (up ? '#8a9099' : '#111214') : color(up, rank.get(b));
+    ctx.fillRect(bx, V.y + V.h - vh, ww, vh);
+    if (spike && dark) { ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = 1; ctx.strokeRect(bx + .5, V.y + V.h - vh + .5, ww - 1, vh - 1); }
+    if (b.v > vTop) {
+      // Cột bị cắt: răng cưa ở đỉnh và ghi số lần so với trung bình
+      ctx.fillStyle = '#ff4f00'; ctx.fillRect(bx, V.y + 1, ww, 3);
+      if (ww >= 18) { ctx.fillStyle = '#fff'; ctx.font = '600 11px Geist,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(b.mult ? b.mult.toFixed(1) + '×' : '↑', cx, V.y + 14); ctx.textAlign = 'start'; ctx.font = F; }
+    }
+  });
+  ctx.restore();
+  // Vòng tròn quanh cột đột biến đang rê chuột
+  hoverSpike = null;
+  if (hover >= 0 && geo[hover] && vb[hover].mult >= st.k) {
+    const b = vb[hover], {cx, w} = geo[hover], vh = Math.min(V.h - 2, b.v / vTop * (V.h - 4));
+    hoverSpike = b;
+    ctx.save(); ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 2; ctx.setLineDash([]);
+    const rx = Math.max(w / 2 + 12, 22);
+    ctx.beginPath(); ctx.ellipse(cx, V.y + V.h - vh / 2, rx, vh / 2 + 10, 0, 0, Math.PI * 2); ctx.stroke();
+    const yh = py(b.h), yl = py(b.l);
+    if (yl > 0 && yh < priceH) { ctx.beginPath(); ctx.ellipse(cx, (yh + yl) / 2, rx, (yl - yh) / 2 + 14, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.fillStyle = '#ff4f00'; ctx.font = '600 11px Geist,system-ui,sans-serif'; const lx = cx + rx + 6 + 90 > x0 + plotW ? cx - rx - 6 : cx + rx + 6;
+    ctx.textAlign = lx < cx ? 'end' : 'start'; ctx.fillStyle = dark ? '#1d1f22' : '#fff';
+    const ly2 = V.y + V.h - vh / 2, tw = ctx.measureText('Bấm để phóng to').width;
+    ctx.fillRect(lx < cx ? lx - tw - 3 : lx - 3, ly2 - 9, tw + 6, 18);
+    ctx.fillStyle = '#ff4f00'; ctx.fillText('Bấm để phóng to', lx, ly2); ctx.textAlign = 'start'; ctx.font = F;
+    ctx.restore();
+  }
+  // Đường chỉ báo trên biểu đồ giá
+  const path = (key, col, Y, lw = 1.5, dash) => {
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.beginPath();
+    let s = false; vb.forEach((b, i) => { const v = b[key]; if (v == null || !isFinite(v)) { s = false; return; } if (b[key + 'New']) s = false; const X = geo[i].cx, yv = Y(v); s ? ctx.lineTo(X, yv) : (ctx.moveTo(X, yv), s = true); });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, plotW, priceH); ctx.clip();
+  if (I.bb) { path('bbU', '#5b8def', py, 1); path('bbL', '#5b8def', py, 1); path('bbM', '#5b8def', py, .8); }
+  if (I.vwap) path('vwap', '#e91e63', py, 1.6);
+  if (I.ema20) path('ema20', '#2962ff', py, 1.6);
+  if (I.ema50) path('ema50', '#8e44ad', py, 1.6);
+  // Hỗ trợ / kháng cự dạng vùng
+  srHits = [];
+  if (I.sr) {
+    const i0 = bars.indexOf(vb[0]), i1 = bars.indexOf(vb[vb.length - 1]), {tol, auto} = srCompute(i0, i1), now = bars[bars.length - 1].c;
+    srTol = tol;
+    const items = (st.srAuto ? auto.filter(c => !srHid().some(h => Math.abs(h - c.p) < tol)).map(c => ({top: c.top, bot: c.bot, p: c.p, n: c.n, from: c.first, life: c.life, man: false})) : [])
+      .concat(srMan().map((m, k) => { const from = m.t0 != null ? Math.min(bars.length - 1, idxOf(m.t0)) : Math.max(0, i0 - 300), b = bars[from];
+        const kd = b.c >= (m.top + m.bot) / 2 ? 1 : -1;
+        return {top: m.top, bot: m.bot, p: (m.top + m.bot) / 2, from, t0: m.t0, man: true, k, life: srLife(m.top, m.bot, [{i: from, k: kd}])}; }));
+    srInfo = []; const srLab = [];
+    const fmtDT = t => { const d = new Date(t), z = n => String(n).padStart(2, '0'); return `${z(d.getHours())}:${z(d.getMinutes())} ${z(d.getDate())}/${z(d.getMonth() + 1)}`; };
+    const xOf = i => { const k = vb.indexOf(bars[i]); return k >= 0 ? geo[k].cx : i < i0 ? x0 : x0 + plotW; };
+    for (const it of items) {
+      const L = it.life; if (!L) continue;
+      if (!L.alive && L.end < i0) continue;
+      const segs = L.segs.filter(g => !g.gap), cur = segs[segs.length - 1], sup = cur.role > 0, inside = L.alive && now <= it.top && now >= it.bot;
+      const lastF = segs.length > 1 && segs[segs.length - 2].flipTo && L.alive ? segs[segs.length - 2] : null;
+      srInfo.push({...it, sup, flipped: !!lastF, alive: L.alive});
+      const y1 = py(it.top), y2 = py(it.bot); if (y2 < 0 || y1 > priceH) continue;
+      const h = Math.max(3, y2 - y1); let tch = 0, rej = 0, xsMin = 1e9, xeMax = -1e9;
+      for (const g of segs) {
+        if (g.s > i1) continue; if (g.e != null && g.e < i0) continue;
+        const xs = g.s < i0 ? x0 : (vb.indexOf(bars[g.s]) >= 0 ? geo[vb.indexOf(bars[g.s])].x : x0);
+        const xe = g.e == null ? x0 + plotW : xOf(g.e);   // vùng còn hiệu lực: kéo tới mép phải khung đang xem
+        if (xe <= xs) continue;
+        xsMin = Math.min(xsMin, xs); xeMax = Math.max(xeMax, xe);
+        const gs = g.role > 0, col = gs ? '#0b8f5a' : '#d8323f', act = g.e == null;
+        ctx.fillStyle = gs ? (act ? (inside ? '#0b8f5a40' : '#0b8f5a2a') : '#0b8f5a16') : (act ? (inside ? '#d8323f40' : '#d8323f2a') : '#d8323f16');
+        ctx.fillRect(xs, y1, xe - xs, h);
+        ctx.strokeStyle = act ? col : col + '88'; ctx.lineWidth = it.man ? 1.2 : .8; ctx.setLineDash([]);
+        ctx.strokeRect(Math.round(xs) + .5, Math.round(y1) + .5, Math.round(xe - xs) - 1, Math.round(h));
+        // Nến gốc: vạch đậm ở đầu vùng + vòng tròn quanh râu tạo ra vùng
+        if (g.s >= i0 && g.o) {
+          ctx.fillStyle = col; ctx.fillRect(xs, y1, 3, h);
+          const k = vb.indexOf(bars[g.s]), b = bars[g.s];
+          if (k >= 0) { ctx.beginPath(); ctx.arc(geo[k].cx, py(g.o.k > 0 ? b.l : b.h), 6, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); }
+        }
+        // Điểm phá vùng
+        if (g.e != null && g.e >= i0 && g.e <= i1) {
+          const X = xOf(g.e), Y = (y1 + y2) / 2;
+          if (g.flipTo) { ctx.fillStyle = g.flipTo > 0 ? '#0b8f5a' : '#d8323f'; ctx.beginPath(); ctx.moveTo(X, Y - 8); ctx.lineTo(X + 8, Y); ctx.lineTo(X, Y + 8); ctx.lineTo(X - 8, Y); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = '600 10px Geist,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⇅', X, Y); ctx.textAlign = 'start'; }
+          else { ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X - 4, Y - 4); ctx.lineTo(X + 4, Y + 4); ctx.moveTo(X + 4, Y - 4); ctx.lineTo(X - 4, Y + 4); ctx.stroke(); }
+        }
+        // Râu nến chạm vùng (chỉ trong đoạn vùng còn hiệu lực)
+        for (let k = 0; k < vb.length; k++) {
+          const bi = i0 + k; if (bi <= g.s || (g.e != null && bi >= g.e)) continue;
+          const b = vb[k]; if (b.h < it.bot || b.l > it.top) continue;
+          const fromAbove = b.c > it.top || (b.c >= it.bot && b.o > it.top), X = geo[k].cx;
+          const tip = fromAbove ? Math.max(b.l, it.bot) : Math.min(b.h, it.top), Y = py(tip);
+          const r = b.c > it.top || b.c < it.bot; tch++; if (r) rej++;
+          ctx.beginPath(); ctx.arc(X, Y, 3.5, 0, Math.PI * 2);
+          if (r) { ctx.fillStyle = b.c > it.top ? '#0b8f5a' : '#d8323f'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); }
+          else { ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        }
+      }
+      if (xeMax < xsMin) continue;
+      srHits.push({y1, y2, xs: xsMin, xe: xeMax, it});
+      // Chữ giải thích chỉ hiện khi con trỏ nằm trên vùng
+      if (!mouse || mouse.y < y1 - 4 || mouse.y > y1 + h + 4 || mouse.x < xsMin || mouse.x > xeMax) continue;
+      const col = sup ? '#0b8f5a' : '#d8323f', og = segs.find(g => g.o) || segs[0];
+      const src = it.man ? 'tự vẽ' + (it.t0 != null ? ' từ nến ' + fmtDT(it.t0) : '') : `gốc: ${og.o && og.o.k > 0 ? 'đáy' : 'đỉnh'} nến ${fmtDT(bars[og.s].t)}${it.n > 1 ? ` (${it.n} lần)` : ''}`;
+      const state = !L.alive ? ` · đã bị phá lúc ${fmtDT(bars[L.end].t)}` : cur.pend ? ' · vừa bị phá, chờ test lại' : lastF ? ' · đảo vai lúc ' + fmtDT(bars[lastF.e].t) : '';
+      const txt = `${!L.alive ? 'Vùng cũ' : sup ? 'Vùng hỗ trợ' : 'Vùng kháng cự'} ${fmtP(it.bot)} – ${fmtP(it.top)} · ${src}${tch ? ` · chạm ${tch}, bật ${rej}` : ''}${inside ? ' · giá trong vùng' : ''}${state}`;
+      ctx.font = '600 11px Geist,system-ui,sans-serif'; const tw = ctx.measureText(txt).width;
+      let lx = Math.min(x0 + plotW - tw - 6, Math.max(xsMin + 6, Math.min(xeMax, x0 + plotW - 80) - tw)), ly = y1 - 9;
+      while (srLab.some(q => Math.abs(q.y - ly) < 15 && lx < q.x2 + 8 && lx + tw > q.x1 - 8) && lx > x0) lx -= 40;
+      srLab.push({y: ly, x1: lx, x2: lx + tw});
+      ctx.fillStyle = dark ? '#1d1f22dd' : '#ffffffdd'; ctx.fillRect(lx - 4, ly - 7, tw + 8, 14);
+      ctx.fillStyle = col; ctx.fillText(txt, lx, ly); ctx.font = F;
+    }
+  }
+  // Đường ngang và đường xu hướng tự vẽ (nét liền mảnh)
+  dHits = []; const dTags = [];
+  const dl = dList().slice(); if (dMode && dPend && dPend.b) dl.push({type: {h: 'hs', t: 't', b: 'box'}[dMode], a: dPend.a, b: dPend.b, prev: true});
+  dl.forEach((d, k) => {
+    const on = k === dSel, col = d.c || '#2962ff';
+    ctx.strokeStyle = col; ctx.lineWidth = on ? 2 : 1.2; ctx.setLineDash([]); ctx.beginPath();
+    if (d.type === 'box') {
+      const X1 = xAtT(d.a.t), Y1 = py(d.a.p), X2 = xAtT(d.b.t), Y2 = py(d.b.p);
+      const L = Math.min(X1, X2), R = d.ext ? x0 + plotW : Math.max(X1, X2), T = Math.min(Y1, Y2), B = Math.max(Y1, Y2);
+      ctx.fillStyle = col + (on ? '33' : '22'); ctx.fillRect(L, T, R - L, B - T);
+      ctx.lineWidth = on ? 1 : .6;   // viền hộp mảnh hơn đường
+      ctx.strokeRect(Math.round(L) + .5, Math.round(T) + .5, Math.round(R - L), Math.round(B - T));
+      if (!d.prev) dHits.push({k, box: true, L, R, T, B, X1, Y1, X2, Y2});
+      if (on) { dTags.push({y: Math.round(Y1) + .5, p: d.a.p, on, c: col}); dTags.push({y: Math.round(Y2) + .5, p: d.b.p, on, c: col}); }
+      if (on || d.prev) for (const [hx, hy] of [[X1, Y1], [X2, Y2], [X1, Y2], [X2, Y1]]) { ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fillStyle = dark ? '#1d1f22' : '#fff'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); }
+      // Nút giữa cạnh: kéo cạnh trái/phải chỉ đổi bề ngang, kéo cạnh trên/dưới chỉ đổi chiều cao
+      if (on) { const xl = Math.min(X1, X2), xr = Math.max(X1, X2), ym = (T + B) / 2, xm = (xl + xr) / 2;
+        for (const [hx, hy] of [[xl, ym], [xr, ym], [xm, T], [xm, B]]) { ctx.fillStyle = dark ? '#1d1f22' : '#fff'; ctx.fillRect(hx - 4.5, hy - 4.5, 9, 9); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.strokeRect(hx - 4.5, hy - 4.5, 9, 9); } }
+      return;
+    }
+    if (d.type === 'h') {
+      const y = Math.round(py(d.p)) + .5; ctx.moveTo(x0, y); ctx.lineTo(x0 + plotW, y); ctx.stroke();
+      dHits.push({k, h: true, y}); dTags.push({y, p: d.p, on, c: col});
+    } else {
+      const X1 = xAtT(d.a.t), Y1 = py(d.a.p), X2 = xAtT(d.b.t), Y2 = py(d.b.p);
+      let ex = X2, ey = Y2;
+      if (d.ext && X2 !== X1) { const dir = X2 > X1 ? 1 : -1, xe = dir > 0 ? x0 + plotW : x0; ey = Y1 + (Y2 - Y1) * (xe - X1) / (X2 - X1); ex = xe; }
+      ctx.moveTo(X1, Y1); ctx.lineTo(ex, ey); ctx.stroke();
+      if (!d.prev) dHits.push({k, x1: X1, y1: Y1, x2: X2, y2: Y2, ex, ey});
+      if (d.type === 'hs') dTags.push({y: Math.round(Y1) + .5, p: d.a.p, on, c: col});
+      if (on || d.prev) for (const [hx, hy] of [[X1, Y1], [X2, Y2]]) { ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fillStyle = dark ? '#1d1f22' : '#fff'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+  });
+  if (dMode && dPend && !dPend.b && mouse) { const X1 = xAtT(dPend.a.t), Y1 = py(dPend.a.p); ctx.beginPath(); ctx.arc(X1, Y1, 4.5, 0, Math.PI * 2); ctx.strokeStyle = '#2962ff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.restore();
+  // Thanh chỉnh sửa nhỏ cạnh nét vẽ / vùng đang chọn
+  { let ax = null, ay = null, kind = null;
+    const hd = dSel >= 0 && dHits.find(q => q.k === dSel);
+    if (hd) { kind = dList()[dSel].type; if (hd.box) { ax = hd.L; ay = hd.T; } else if (hd.h) { ax = mouse ? mouse.x : x0 + plotW / 2; ay = hd.y; } else { ax = Math.min(hd.x1, hd.x2); ay = Math.min(hd.y1, hd.y2); } }
+    else if (srSel != null) { const z = srHits.find(q => typeof srSel === 'number' ? q.it.man && q.it.k === srSel : !q.it.man && Math.abs(q.it.p - srSel.auto) < 1e-9); if (z) { kind = 'sr'; ax = Math.max(z.xs, x0 + 4); ay = z.y1; } }
+    const bar = $('dBar');
+    if (kind && !dDrag && !srdrag) {
+      bar.hidden = false; $('bCol').hidden = kind === 'sr'; $('bExt').hidden = kind === 'sr' || kind === 'h';
+      const d = dList()[dSel]; if (d) { $('bColI').style.color = d.c || '#2962ff'; $('bExt').setAttribute('aria-pressed', !!d.ext); }
+      $('bDel').textContent = kind === 'sr' && typeof srSel !== 'number' ? '🗑 Ẩn vùng' : '🗑 Xóa';
+      const bw = bar.offsetWidth || 200; bar.style.left = Math.max(x0, Math.min(x0 + plotW - bw, ax)) + 'px'; bar.style.top = Math.max(4, ay - 44) + 'px';
+    } else bar.hidden = true;
+  }
+  for (const g of dTags) if (g.y > 0 && g.y < priceH) { ctx.fillStyle = g.c || '#2962ff'; ctx.fillRect(x0 + plotW + 2, g.y - 9, axisW - 4, 18); ctx.fillStyle = '#fff'; ctx.font = '600 11px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(g.p), x0 + plotW + 8, g.y); ctx.font = F; }
+  // Đánh dấu đột biến, vùng rê chuột, nhãn giờ
+  let lastLabel = -1e9, lastDay = null, lastYear = null, labDay = null;
+  vb.forEach((b, i) => {
+    const {w, g, bx, cx} = geo[i];
+    if (b.mult >= st.k) {
+      ctx.fillStyle = '#ff4f00';
+      const ty = py(b.h) - 6;
+      ctx.beginPath(); ctx.moveTo(cx, ty); ctx.lineTo(cx - 5, ty - 8); ctx.lineTo(cx + 5, ty - 8); ctx.closePath(); ctx.fill();
+      ctx.textAlign = 'center'; ctx.font = '600 11px Geist,system-ui,sans-serif';
+      ctx.fillText(b.mult.toFixed(1) + '×', cx, ty - 16);
+      ctx.textAlign = 'start'; ctx.font = F;
+    }
+    if (i === hover) { ctx.fillStyle = dark ? '#ffffff12' : '#0000000d'; ctx.fillRect(bx - g / 2, 0, w + g, avail); }
+    // Trục thời gian: sang ngày mới thì ghi ngày (đậm), còn lại ghi giờ
+    const d0 = new Date(b.t), dk0 = d0.getFullYear() * 400 + d0.getMonth() * 32 + d0.getDate(), dayStart = lastDay != null && dk0 !== lastDay;
+    if (cx - lastLabel > 70 || (dayStart && tfOf()[2] < 864e5 && cx - lastLabel > 42)) {
+      const d = d0, z = n => String(n).padStart(2, '0'), dk = dk0;
+      const daily = tfOf()[2] >= 864e5, newDay = dk !== labDay; labDay = dk;
+      let t, bold = false;
+      if (daily) { const ny = d.getFullYear() !== lastYear; t = ny ? String(d.getFullYear()) : `${z(d.getDate())}/${z(d.getMonth() + 1)}`; bold = ny; }
+      else if (newDay) { t = `${z(d.getDate())}/${z(d.getMonth() + 1)}`; bold = true; }
+      else t = `${z(d.getHours())}:${z(d.getMinutes())}`;
+      ctx.fillStyle = bold ? (dark ? '#e8e8e8' : '#111') : mute; ctx.font = bold ? '600 12px Geist,system-ui,sans-serif' : F;
+      const tw2 = ctx.measureText(t).width / 2, lxx = Math.max(x0 + tw2, cx); ctx.textAlign = 'center'; ctx.fillText(t, lxx, H - timeH / 2); ctx.textAlign = 'start'; ctx.font = F; lastLabel = Math.max(cx, lxx);
+    }
+    { const d = new Date(b.t); lastDay = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); lastYear = d.getFullYear(); }
+  });
+  // Đường kẻ phân cách trục thời gian + nhãn ngày giờ của nến đang trỏ
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, H - timeH + .5); ctx.lineTo(x0 + plotW, H - timeH + .5); ctx.stroke();
+  if (hover >= 0 && vb[hover]) {
+    const d = new Date(vb[hover].t), z = n => String(n).padStart(2, '0'), dow = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][d.getDay()];
+    const tf = tfOf()[2], txt = `${dow} ${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}` + (tf < 864e5 ? `  ${z(d.getHours())}:${z(d.getMinutes())}` : '');
+    ctx.font = '600 12px Geist,system-ui,sans-serif'; const tw = ctx.measureText(txt).width, cx = geo[hover].cx;
+    const bx = Math.max(x0, Math.min(x0 + plotW - tw - 12, cx - tw / 2 - 6));
+    ctx.fillStyle = dark ? '#e8e8e8' : '#1d1f22'; ctx.fillRect(bx, H - timeH + 1, tw + 12, timeH - 1);
+    ctx.fillStyle = dark ? '#111' : '#fff'; ctx.fillText(txt, bx + 6, H - timeH / 2); ctx.font = F;
+    ctx.strokeStyle = dark ? '#ffffff55' : '#00000040'; ctx.beginPath(); ctx.moveTo(Math.round(cx) + .5, 0); ctx.lineTo(Math.round(cx) + .5, H - timeH); ctx.stroke();
+  }
+  // MACD
+  if (pane.macd) {
+    const P = pane.macd; let m = 1e-9;
+    for (const b of vb) for (const v of [b.macd, b.sig, b.hist]) if (v != null) m = Math.max(m, Math.abs(v));
+    if (ys.mpp) m = ys.mpp * (P.h / 2 - 4); lastS.m = m; lastS.mh = P.h;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, P.y - 2, W, P.h + 4); ctx.clip();
+    const Y = v => P.y + P.h / 2 - v / m * (P.h / 2 - 4);
+    vb.forEach((b, i) => { if (b.hist == null) return; const {bx, w} = geo[i], y0 = Y(0), y1 = Y(b.hist); ctx.fillStyle = b.hist >= 0 ? '#0b8f5a88' : '#d8323f88'; ctx.fillRect(bx, Math.min(y0, y1), Math.max(w, 1), Math.abs(y1 - y0)); });
+    path('macd', '#2962ff', Y, 1.4); path('sig', '#ff9800', Y, 1.4);
+    ctx.restore();
+    ctx.fillStyle = mute; ctx.fillText('MACD', x0 + plotW + 8, P.y + 8);
+    ctx.fillText(fmtS(m), x0 + plotW + 8, P.y + 22); ctx.fillText(fmtS(-m), x0 + plotW + 8, P.y + P.h - 6);
+  }
+  // RSI
+  if (pane.rsi) {
+    const P = pane.rsi, Y = v => P.y + 3 + (100 - v) / 100 * (P.h - 6);
+    ctx.fillStyle = '#7e57c212'; ctx.fillRect(x0, Y(70), plotW, Y(30) - Y(70));
+    ctx.strokeStyle = line; ctx.setLineDash([]); ctx.lineWidth = 1;
+    for (const v of [30, 70]) { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + plotW, y); ctx.stroke(); }
+    ctx.setLineDash([]);
+    path('rsi', '#7e57c2', Y, 1.4);
+    ctx.fillStyle = mute; ctx.fillText('RSI 14', x0 + plotW + 8, P.y + 8); ctx.fillText('70', x0 + plotW + 8, Y(70)); ctx.fillText('30', x0 + plotW + 8, Y(30));
+  }
+  // Đường giá hiện tại
+  const last = bars[bars.length - 1], ly = Math.round(py(last.c)) + .5;
+  if (ly > 0 && ly < priceH) {
+    const c = last.c >= last.o ? '#0b8f5a' : '#d8323f';
+    ctx.setLineDash([]); ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + plotW, ly); ctx.stroke(); ctx.setLineDash([]);
+    // Nhãn giá + đếm ngược tới lúc đóng nến của khung đang xem
+    const left = Math.max(0, last.t + tfOf()[2] - (Date.now() + clockOff)), sec = Math.floor(left / 1000), z = n => String(n).padStart(2, '0');
+    const d = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+    const cd = (d ? d + 'n ' : '') + (d || hh ? z(hh) + ':' : '') + z(mm) + ':' + z(ss);
+    ctx.fillStyle = c; ctx.fillRect(x0 + plotW + 2, ly - 10, axisW - 4, 36);
+    ctx.fillStyle = '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(last.c), x0 + plotW + 8, ly);
+    ctx.font = '500 11px Geist,system-ui,sans-serif'; ctx.fillStyle = '#ffffffd9'; ctx.fillText(cd, x0 + plotW + 8, ly + 16);
+  }
+  ctx.fillStyle = mute; ctx.font = F; ctx.fillText('KL', x0 + plotW + 8, V.y + 8); ctx.fillText(fmtV(vTop), x0 + plotW + 8, V.y + 24);
+  ctx.strokeStyle = line; ctx.lineWidth = 1; const vm = Math.round(V.y + V.h / 2) + .5; ctx.beginPath(); ctx.moveTo(x0, vm); ctx.lineTo(x0 + plotW, vm); ctx.stroke(); ctx.fillText(fmtV(vTop / 2), x0 + plotW + 8, vm);
+  // Chú thích chỉ báo góc trái
+  const lg = [];
+  if (I.ema20) lg.push(['EMA 20', '#2962ff']); if (I.ema50) lg.push(['EMA 50', '#8e44ad']);
+  if (I.bb) lg.push(['BB 20,2', '#5b8def']); if (I.vwap) lg.push(['VWAP', '#e91e63']); if (I.sr) lg.push(['Hỗ trợ', '#0b8f5a'], ['Kháng cự', '#d8323f']); if (I.vp && st.vpMode !== 'range') lg.push(['VP tổng thể', '#ff4f00']); if (I.vp && st.vpMode !== 'all' && st.vpR) lg.push(['VP khoảng chọn', '#2962ff']);
+  // Dòng thông tin trên cùng: mã · khung · sàn, giá mở/cao/thấp/đóng của nến đang trỏ (hoặc nến mới nhất)
+  { const hb = hover >= 0 && vb[hover] ? vb[hover] : bars[bars.length - 1], pi = bars.indexOf(hb), pv = pi > 0 ? bars[pi - 1].c : hb.o, dd = hb.c - pv, uc = hb.c >= hb.o ? '#0b8f5a' : '#d8323f';
+    let ox = x0 + 6; ctx.font = '600 13px Geist,system-ui,sans-serif'; ctx.fillStyle = dark ? '#eceef1' : '#111214';
+    const hd = `${SYM} · ${st.tf} · ${EX().name}`; ctx.fillText(hd, ox, 14); ox += ctx.measureText(hd).width + 14;
+    ctx.font = '500 12px Geist,system-ui,sans-serif';
+    for (const [k, v] of [['O', hb.o], ['H', hb.h], ['L', hb.l], ['C', hb.c]]) { ctx.fillStyle = mute; ctx.fillText(k, ox, 14); ox += ctx.measureText(k).width + 3; ctx.fillStyle = uc; const t = fmtP(v); ctx.fillText(t, ox, 14); ox += ctx.measureText(t).width + 10; }
+    ctx.fillStyle = uc; ctx.fillText(`${dd >= 0 ? '+' : ''}${fmtP(dd)} (${(dd / pv * 100).toFixed(2)}%)`, ox, 14); }
+  let lx = x0 + 6; ctx.font = '600 12px Geist,system-ui,sans-serif';
+  for (const [t, c] of lg) { ctx.fillStyle = c; ctx.fillText(t, lx, 34); lx += ctx.measureText(t).width + 14; }
+  if (pane.macd) { ctx.fillStyle = '#2962ff'; ctx.fillText('MACD 12,26,9', x0 + 6, pane.macd.y + 8); ctx.fillStyle = '#ff9800'; ctx.fillText('Signal', x0 + 100, pane.macd.y + 8); }
+  ctx.font = F;
+}
+function computeVP(list, N, VA) {
+  if (!list.length) return null;
+  let lo = Infinity, hi = -Infinity; for (const b of list) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); }
+  if (hi <= lo) hi = lo + 1e-6;
+  const bins = new Array(N).fill(0), bup = new Array(N).fill(0), bh = (hi - lo) / N;
+  for (const b of list) {
+    const a = Math.max(0, Math.min(N - 1, Math.floor((b.l - lo) / bh))), z = Math.max(a, Math.min(N - 1, Math.floor((b.h - lo) / bh))), share = b.v / (z - a + 1);
+    for (let j = a; j <= z; j++) { bins[j] += share; if (b.c >= b.o) bup[j] += share; }
+  }
+  const mx = Math.max(...bins) || 1, poc = bins.indexOf(mx), tot = bins.reduce((s, v) => s + v, 0);
+  let va = bins[poc], lo2 = poc, hi2 = poc;
+  while (va < tot * VA && (lo2 > 0 || hi2 < N - 1)) { const dn = lo2 > 0 ? bins[lo2 - 1] : -1, upv = hi2 < N - 1 ? bins[hi2 + 1] : -1; if (upv >= dn) va += bins[++hi2]; else va += bins[--lo2]; }
+  return {lo, bh, N, bins, bup, mx, lo2, hi2, tot, poc: lo + (poc + .5) * bh, vah: lo + (hi2 + 1) * bh, val: lo + lo2 * bh};
+}
+// fromRight: thanh mọc từ mép phải sang trái (tổng thể); ngược lại mọc từ mép trái khoảng chọn sang phải
+function drawVP(vp, edge, maxW, fromRight, lx1, lx2, py, label) {
+  for (let j = 0; j < vp.N; j++) {
+    if (!vp.bins[j]) continue;
+    const y1 = py(vp.lo + (j + 1) * vp.bh), y2 = py(vp.lo + j * vp.bh), w = vp.bins[j] / vp.mx * maxW, wu = vp.bup[j] / vp.mx * maxW, inVA = j >= vp.lo2 && j <= vp.hi2;
+    const x = fromRight ? edge - w : edge, h = Math.max(1, y2 - y1 - 1);
+    ctx.globalAlpha = inVA ? .62 : .32;
+    ctx.fillStyle = '#0b8f5a'; ctx.fillRect(x, y1 + .5, wu, h);
+    ctx.fillStyle = '#d8323f'; ctx.fillRect(x + wu, y1 + .5, w - wu, h);
+  }
+  ctx.globalAlpha = 1;
+  const yp = Math.round(py(vp.poc)) + .5, col = fromRight ? '#ff4f00' : '#2962ff';
+  ctx.strokeStyle = col; ctx.lineWidth = fromRight ? 1 : 1.6; ctx.beginPath(); ctx.moveTo(lx1, yp); ctx.lineTo(lx2, yp); ctx.stroke();
+  if (!fromRight) { ctx.setLineDash([]); ctx.lineWidth = 1; for (const p of [vp.vah, vp.val]) { const y = Math.round(py(p)) + .5; ctx.beginPath(); ctx.moveTo(lx1, y); ctx.lineTo(lx2, y); ctx.stroke(); } ctx.setLineDash([]); }
+  ctx.fillStyle = col; ctx.font = '600 11px Geist,system-ui,sans-serif'; ctx.textAlign = 'end'; ctx.fillText(label + ' ' + fmtP(vp.poc), lx2 - 4, yp - 9); ctx.textAlign = 'start'; ctx.font = '12px Geist,system-ui,sans-serif';
+}
+function niceStep(s) { const m = 10 ** Math.floor(Math.log10(s)), f = s / m; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * m; }
+
+function side() {
+  vpUI(); srUI();
+  const last = bars[bars.length - 1];
+  if (!last) { $('price').textContent = '–'; $('chg').textContent = ''; $('now').innerHTML = ''; return; }
+  $('price').textContent = fmtP(last.c);
+  const tf = tfOf()[2], span = tf < 36e5 ? 36e5 : tf < 864e5 ? 864e5 : tf * 30;
+  const ago = bars.find(b => b.t >= last.t + tf - span) || bars[0], d = last.c - ago.o, pct = d / ago.o * 100;
+  $('chg').textContent = `${d >= 0 ? '+' : ''}${fmtP(d)} (${pct.toFixed(2)}%) ${span === 36e5 ? '60 phút' : span === 864e5 ? '24 giờ' : (tf === 864e5 ? '30 ngày' : '30 tuần')}`;
+  $('chg').style.color = d >= 0 ? 'var(--up)' : 'var(--dn)';
+  document.title = `${fmtP(last.c)} · ${SYM} ${st.tf}`;
+  const rows = [['Giờ', fmtT(last.t)], ['Mở', fmtP(last.o)], ['Cao', fmtP(last.h)], ['Thấp', fmtP(last.l)], ['Đóng', fmtP(last.c)], ['Khối lượng', fmtV(last.v) + ' ' + base()], ['So với TB 20 nến', last.mult ? last.mult.toFixed(2) + '×' : '–']];
+  if (st.ind.ema20 && last.ema20 != null) rows.push(['EMA 20', fmtP(last.ema20)]);
+  if (st.ind.ema50 && last.ema50 != null) rows.push(['EMA 50', fmtP(last.ema50)]);
+  if (st.ind.bb && last.bbU != null) rows.push(['Bollinger trên / dưới', fmtP(last.bbU) + ' / ' + fmtP(last.bbL)]);
+  if (st.ind.vwap && last.vwap != null) rows.push(['VWAP', fmtP(last.vwap)]);
+  if (st.ind.vp && vpInfo.all) rows.push(['POC tổng thể', fmtP(vpInfo.all.poc)], [`Vùng giá trị ${st.vpVA}%`, fmtP(vpInfo.all.val) + ' – ' + fmtP(vpInfo.all.vah)]);
+  if (st.ind.vp && vpInfo.range) rows.push(['POC khoảng chọn', fmtP(vpInfo.range.poc)], [`Vùng giá trị ${st.vpVA}% (khoảng)`, fmtP(vpInfo.range.val) + ' – ' + fmtP(vpInfo.range.vah)], ['KL khoảng chọn', fmtV(vpInfo.range.tot) + ' ' + base()]);
+  if (st.ind.macd && last.hist != null) rows.push(['MACD / Signal', fmtS(last.macd) + ' / ' + fmtS(last.sig)], ['MACD histogram', fmtS(last.hist) + (last.hist >= 0 ? ' (dương)' : ' (âm)')]);
+  if (st.ind.sr && srInfo.length) {
+    const s1 = srInfo.filter(x => x.alive && x.p <= last.c).sort((a, b) => b.p - a.p)[0], r1 = srInfo.filter(x => x.alive && x.p > last.c).sort((a, b) => a.p - b.p)[0];
+    if (r1) rows.push(['Kháng cự gần nhất', fmtP(r1.p) + (r1.flipped ? ' (đã đảo vai)' : '')]);
+    if (s1) rows.push(['Hỗ trợ gần nhất', fmtP(s1.p) + (s1.flipped ? ' (đã đảo vai)' : '')]);
+  }
+  if (st.ind.rsi && last.rsi != null) rows.push(['RSI 14', last.rsi.toFixed(1) + (last.rsi >= 70 ? ' (quá mua)' : last.rsi <= 30 ? ' (quá bán)' : '')]);
+  const dl = $('now'); dl.textContent = '';
+  for (const [k, v] of rows) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); }
+  const sp = []; for (let i = bars.length - 1; i >= 0 && sp.length < 20; i--) if (bars[i].mult >= st.k) sp.push(i);
+  const ul = $('spikes'); ul.textContent = '';
+  if (!sp.length) { const li = document.createElement('li'); li.style.cssText = 'display:block;cursor:auto;color:var(--mute)'; li.textContent = 'Chưa có trong dữ liệu đã tải'; ul.append(li); }
+  for (const i of sp) {
+    const b = bars[i], li = document.createElement('li'), up = b.c >= b.o;
+    li.innerHTML = '<span></span><span></span><span class="x"></span>';
+    li.children[0].textContent = tfOf()[2] >= 36e5 && tfOf()[2] < 864e5 ? new Date(b.t).toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}) : fmtT(b.t);
+    li.children[1].textContent = `${up ? '▲ Tăng' : '▼ Giảm'} · ${fmtV(b.v)}`;
+    li.children[1].style.color = up ? 'var(--up)' : 'var(--dn)';
+    li.children[2].textContent = b.mult.toFixed(1) + '×';
+    li.title = 'Xem nến này';
+    li.onclick = () => { offset = Math.max(0, bars.length - 1 - i - Math.floor(st.cnt / 2)); draw(); };
+    ul.append(li);
+  }
+}
+
+// Tương tác: rê chuột, kéo, lăn để phóng to
+let drag = null;
+// Hai ngón tay trên điện thoại: chụm / mở để thu nhỏ / phóng to số nến
+const ptrs = new Map(); let pinch = null;
+const pDist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+function setCnt(n) {
+  n = Math.max(20, Math.min(3840, Math.round(n))); if (n === st.cnt) return;
+  st.cnt = n; offset = Math.max(minOff(), Math.min(maxOff(), offset));
+  if (bars.length < st.cnt) loadOlder();
+  draw();
+}
+function pick(e) {
+  const r = wrap.getBoundingClientRect(), x = e.clientX - r.left;
+  return layout.findIndex(l => x >= l.x && x < l.x + l.w);
+}
+wrap.addEventListener('pointerdown', e => {
+  wrap.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (ptrs.size === 2) { pinch = {d: pDist(), cnt: st.cnt}; drag = axdrag = rdrag = dDrag = null; srdrag = null; ddrag = null; tip.style.display = 'none'; return; }
+  if (ptrs.size > 2 || pinch) return;
+  if (selMode) { const l = layout[pick(e)]; if (l) { sel = l.b.t; st.vpR = {a: sel, b: sel}; draw(); } return; }
+  const rr = wrap.getBoundingClientRect(), yv = e.clientY - rr.top, xv = e.clientX - rr.left;
+  if (Math.abs(yv - divY - 3) <= 7) { lockAll(); ddrag = true; return; }
+  const ap = axisPane(xv, yv);
+  if (ap) { lockAll(); axdrag = {pane: ap, y: e.clientY, k: ap === 'price' ? ys.lock.ppx : ap === 'vol' ? ys.vpp : ys.mpp, top: ys.lock.top}; return; }
+  const z = rangeZone(e);
+  if (z) { rdrag = {z, x: e.clientX, a: st.vpR.a, b: st.vpR.b}; return; }
+  const inPrice = yv < (paneY.price ? paneY.price[1] : 0) && xv < axisX;
+  if (dMode && inPrice) {
+    const q = snapAt(xv, yv);
+    if (!dPend) { dPend = {a: q}; draw(); return; }
+    if (dMode === 'h') q.p = dPend.a.p;   // đoạn ngang: điểm cuối giữ cùng mức giá với điểm đầu
+    dList().push({type: {h: 'hs', t: 't', b: 'box'}[dMode], a: dPend.a, b: q, ext: false}); dSel = dList().length - 1; dPend = null; dMode = null; save(); dUI(); draw(); return;
+  }
+  if (inPrice) { const h = dHit(xv, yv); if (h) { dSel = h.k; srSel = null; const d = dList()[h.k]; dDrag = {k: h.k, part: h.part, x: xv, y: yv, o: JSON.parse(JSON.stringify(d))}; lockAll(); dUI(); draw(); return; } }
+  if (dSel >= 0 || srSel != null) { dSel = -1; srSel = null; dUI(); draw(); }
+  if (st.ind.sr && srAdd && yv < (paneY.price ? paneY.price[1] : 0)) {
+    const l = layout[pick(e)], pr = priceAt(yv);
+    if (l) { const b = l.b, bt = Math.max(b.o, b.c), bb = Math.min(b.o, b.c), mid = (b.h + b.l) / 2;
+      // Bấm nửa trên nến: vùng từ thân tới râu trên; nửa dưới: từ râu dưới tới thân
+      const z = pr >= mid ? {top: b.h, bot: bt} : {top: bb, bot: b.l};
+      if (z.top - z.bot < b.c * .0003) { z.top += b.c * .00015; z.bot -= b.c * .00015; }
+      srMan().push({...z, t0: b.t});
+    } else { const w = pr * .0006; srMan().push({top: pr + w, bot: pr - w}); }
+    srAdd = false; srUI(); save(); draw(); side(); return;
+  }
+  const h = srHit(yv, xv);
+  if (h) {
+    lockAll();
+    if (!h.it.man) { srHid().push(h.it.p); srMan().push({top: h.it.top, bot: h.it.bot, t0: bars[h.it.from] ? bars[h.it.from].t : undefined}); h.it = {man: true, k: srMan().length - 1}; }
+    const m = srMan()[h.it.k]; srSel = h.it.k; dSel = -1; dUI(); srdrag = {k: h.it.k, part: h.part, y: yv, top: m.top, bot: m.bot}; return;
+  }
+  drag = {x: e.clientX, off: offset, y: e.clientY, pc: null};
+});
+// Khung nào đang ở dưới con trỏ, khi con trỏ nằm trên cột số bên phải
+function srHit(y, x) {
+  if (!st.ind.sr || x >= axisX) return null;
+  let best = null;
+  for (const h of srHits) {
+    if (x < h.xs || x > h.xe) continue;
+    const dt = Math.abs(h.y1 - y), db = Math.abs(h.y2 - y);
+    if (dt <= 5 && (!best || dt < best.d)) best = {d: dt, it: h.it, part: 'top'};
+    else if (db <= 5 && (!best || db < best.d)) best = {d: db, it: h.it, part: 'bot'};
+    // Dời cả vùng: chỉ vùng tự vẽ, nắm ở đầu trái của vùng (để kéo biểu đồ trong vùng vẫn được)
+    else if (h.it.man && y > h.y1 && y < h.y2 && x - h.xs < 40 && !best) best = {d: 99, it: h.it, part: 'move'};
+  }
+  return best;
+}
+function srUI() {
+  $('src').style.opacity = st.ind.sr ? 1 : .75; $('srAuto').checked = !!st.srAuto;
+  $('srAddB').setAttribute('aria-pressed', srAdd); $('srAddB').textContent = srAdd ? 'Bấm vào một cây nến để tạo vùng…' : '+ Vẽ vùng của tôi';
+}
+$('srAuto').onchange = e => { st.srAuto = e.target.checked; if (!st.ind.sr) { st.ind.sr = true; $('i-sr').checked = true; } save(); draw(); side(); };
+$('srAddB').onclick = () => { if (!st.ind.sr) { st.ind.sr = true; $('i-sr').checked = true; } srAdd = !srAdd; srUI(); draw(); };
+$('srClr').onclick = () => { st.srMan[srKey()] = []; if (st.srHid) st.srHid[srKey()] = []; save(); draw(); side(); };
+function axisPane(x, y) {
+  if (x < axisX) return null;
+  for (const k of ['price', 'vol', 'macd']) if (paneY[k] && y >= paneY[k][0] && y <= paneY[k][1]) return k;
+  return null;
+}
+// Khóa tỉ lệ theo điểm ảnh: đổi chiều cao khung hay kéo ngang thì nến và cột khối lượng không co giãn
+function lockAll() {
+  if (!ys.lock) { const h = Math.max(1, lastS.ph - 8); ys.lock = {top: priceView.c + priceView.r / 2, ppx: priceView.r / h}; }
+  if (!ys.vpp) ys.vpp = lastS.vTop / Math.max(1, lastS.vh - 4);
+  if (!ys.mpp) ys.mpp = lastS.m / Math.max(1, lastS.mh / 2 - 4);
+}
+// f > 1: phóng to (giãn) khung p, giữ nguyên tâm
+function setScale(p, f) {
+  lockAll();
+  if (p === 'price') { const h = lastS.ph - 8, c = ys.lock.top - ys.lock.ppx * h / 2; ys.lock.ppx /= f; ys.lock.top = c + ys.lock.ppx * h / 2; }
+  else if (p === 'vol') ys.vpp /= f; else ys.mpp /= f;
+  draw();
+}
+// Vùng của khoảng chọn dưới con trỏ: mép trái, mép phải, hoặc dải trên cùng để dời cả khoảng
+function rangeZone(e) {
+  if (!rangeGeo || !st.vpR || st.vpMode === 'all' || !st.ind.vp) return null;
+  const r = wrap.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, g = rangeGeo;
+  if (Math.abs(x - g.L) <= 8) return 'a';
+  if (Math.abs(x - g.R) <= 8) return 'b';
+  if (x > g.L && x < g.R && y < g.strip + 4) return 'move';
+  return null;
+}
+// Nến gần con trỏ nhất (kể cả khi con trỏ ở ngoài vùng có nến)
+function nearBar(e) {
+  if (!layout.length) return null;
+  const x = e.clientX - wrap.getBoundingClientRect().left;
+  if (x <= layout[0].x) return layout[0].b;
+  const l = layout.find(l => x < l.x + l.w); return (l || layout[layout.length - 1]).b;
+}
+const idxOf = t => { let lo = 0, hi = bars.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (bars[m].t < t) lo = m + 1; else hi = m; } return lo; };
+function endPinch(e) {
+  ptrs.delete(e.pointerId);
+  if (!pinch) return false;
+  if (ptrs.size === 0) { pinch = null; if (![...$('cnt').options].some(o => +o.value === st.cnt)) $('cnt').add(new Option(st.cnt, st.cnt)); $('cnt').value = String(st.cnt); save(); }
+  drag = null; return true;
+}
+wrap.addEventListener('pointercancel', e => { if (endPinch(e)) return; drag = axdrag = null; });
+wrap.addEventListener('pointerup', e => {
+  if (endPinch(e)) return;
+  if (drag && drag.pc == null && Math.abs(e.clientX - drag.x) < 4 && Math.abs(e.clientY - drag.y) < 4) {
+    if (hoverSpike) openLens(bars.indexOf(hoverSpike)); else if (lensIdx >= 0) closeLens();
+    else { const r0 = wrap.getBoundingClientRect(), x = e.clientX - r0.left, y = e.clientY - r0.top;
+      const z = st.ind.sr && srHits.find(q => x >= q.xs && x <= q.xe && y >= q.y1 && y <= q.y2);
+      if (z) { srSel = z.it.man ? z.it.k : {auto: z.it.p}; dSel = -1; dUI(); draw(); } }
+  }
+  if (ddrag) { ddrag = null; save(); }
+  axdrag = null;
+  if (rdrag) { rdrag = null; save(); draw(); side(); }
+  if (srdrag != null) { srdrag = null; save(); draw(); side(); }
+  if (dDrag) { dDrag = null; save(); draw(); }
+  drag = null;
+  if (sel != null) { sel = null; selMode = false; save(); draw(); side(); }
+});
+wrap.addEventListener('pointerleave', () => { hover = -1; mouse = null; tip.style.display = 'none'; draw(); });
+wrap.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pinch) { if (ptrs.size === 2) setCnt(pinch.cnt * pinch.d / pDist()); return; }
+  const yv = e.clientY - wrap.getBoundingClientRect().top;
+  { const xv = e.clientX - wrap.getBoundingClientRect().left;
+    if (dDrag) {
+      const d = dList()[dDrag.k], o = dDrag.o;
+      if (d.type === 'h') d.p = priceAt(pyG(o.p) + yv - dDrag.y);
+      else if (dDrag.part === 'line') { const dx = xv - dDrag.x, dy = yv - dDrag.y;
+        for (const k of ['a', 'b']) d[k] = {t: tAtX(xAtT(o[k].t) + dx), p: priceAt(pyG(o[k].p) + dy)}; }
+      else if (d.type === 'hs') d[dDrag.part] = {t: tAtX(xv), p: o[dDrag.part].p};
+      else if (dDrag.part[0] === 'e') {
+        const P = dDrag.part[1];
+        if (P === 'L' || P === 'R') { const k = (o.a.t <= o.b.t) === (P === 'L') ? 'a' : 'b'; d[k] = {t: tAtX(xv), p: d[k].p}; }
+        else { const k = (o.a.p >= o.b.p) === (P === 'T') ? 'a' : 'b'; d[k] = {t: d[k].t, p: snapAt(xv, yv).p}; }
+      }
+      else if (dDrag.part === 'ab' || dDrag.part === 'ba') { const q = snapAt(xv, yv), [pt, pp] = dDrag.part === 'ab' ? ['a', 'b'] : ['b', 'a']; d[pt] = {t: q.t, p: d[pt].p}; d[pp] = {t: d[pp].t, p: q.p}; }
+      else d[dDrag.part] = snapAt(xv, yv);
+      mouse = {x: xv, y: yv}; draw(); return;
+    }
+    if (dMode && dPend) { dPend.b = snapAt(xv, yv); if (dMode === 'h') dPend.b.p = dPend.a.p; mouse = {x: xv, y: yv}; draw(); }
+    { const hh = dMode ? null : dHit(xv, yv); wrap.style.cursor = dMode ? 'crosshair' : !hh ? '' : hh.part === 'eL' || hh.part === 'eR' ? 'ew-resize' : hh.part === 'eT' || hh.part === 'eB' ? 'ns-resize' : 'move'; }
+  }
+  if (axdrag) {
+    const f = Math.exp((axdrag.y - e.clientY) / 120), a = axdrag;
+    if (a.pane === 'price') { ys.lock.ppx = a.k; ys.lock.top = a.top; } else if (a.pane === 'vol') ys.vpp = a.k; else ys.mpp = a.k;
+    setScale(a.pane, f); return;
+  }
+  if (srdrag != null) {
+    const d = srdrag, m = srMan()[d.k];
+    if (m) {
+      const dp = priceAt(yv) - priceAt(d.y);
+      if (d.part === 'top') m.top = Math.max(d.bot + 1e-9, d.top + dp);
+      else if (d.part === 'bot') m.bot = Math.min(d.top - 1e-9, d.bot + dp);
+      else { m.top = d.top + dp; m.bot = d.bot + dp; }
+    }
+    draw(); return;
+  }
+  if (ddrag) { const f = (availH - yv) / availH; st.subK = Math.max(.12, Math.min(.72, f)) / subBase; draw(); return; }
+  if (rdrag) {
+    const b = nearBar(e);
+    if (b) {
+      if (rdrag.z === 'move') {
+        const d = Math.round((e.clientX - rdrag.x) / slotW), ia = idxOf(rdrag.a), ib = idxOf(rdrag.b);
+        const k = Math.max(-ia, Math.min(bars.length - 1 - ib, d));
+        st.vpR = {a: bars[ia + k].t, b: bars[ib + k].t};
+      } else {
+        const other = rdrag.z === 'a' ? rdrag.b : rdrag.a;
+        st.vpR = {a: Math.min(other, b.t), b: Math.max(other, b.t)};
+      }
+      draw(); side();
+    }
+    return;
+  }
+  const z = selMode ? null : rangeZone(e);
+  wrap.style.cursor = srAdd && st.ind.sr ? 'copy' : (srh => srh ? (srh.part === 'move' ? 'move' : 'ns-resize') : null)(srHit(yv, e.clientX - wrap.getBoundingClientRect().left)) || z === 'move' ? 'grab' : z ? 'ew-resize' : Math.abs(yv - divY - 3) <= 7 ? 'ns-resize' : axisPane(e.clientX - wrap.getBoundingClientRect().left, yv) ? 'ns-resize' : '';
+  if (drag && layout.length) {
+    const want = Math.round(drag.off + (e.clientX - drag.x) / slotW);
+    offset = Math.max(minOff(), Math.min(maxOff(), want));
+    if (drag.pc == null && (Math.abs(e.clientY - drag.y) > 2 || Math.abs(e.clientX - drag.x) > 2)) { lockAll(); drag.pc = ys.lock.top; }
+    if (drag.pc != null) ys.lock.top = drag.pc + (e.clientY - drag.y) * ys.lock.ppx;
+    if (want >= maxOff() - 5) loadOlder();
+  }
+  hover = pick(e); mouse = {x: e.clientX - wrap.getBoundingClientRect().left, y: yv};
+  if (sel != null && layout[hover]) { const t = layout[hover].b.t; st.vpR = {a: Math.min(sel, t), b: Math.max(sel, t)}; }
+  const l = layout[hover];
+  if (l) {
+    const b = l.b, up = b.c >= b.o;
+    tip.innerHTML = '';
+    const lines = [fmtDT(b.t), `O ${fmtP(b.o)}  H ${fmtP(b.h)}`, `L ${fmtP(b.l)}  C ${fmtP(b.c)}`, `KL ${fmtV(b.v)} ${base()}`, b.mult ? `${b.mult.toFixed(2)}× TB 20 nến` : '',
+      st.ind.ema20 && b.ema20 != null ? `EMA20 ${fmtP(b.ema20)}` : '', st.ind.ema50 && b.ema50 != null ? `EMA50 ${fmtP(b.ema50)}` : '',
+      st.ind.bb && b.bbU != null ? `BB ${fmtP(b.bbL)} – ${fmtP(b.bbU)}` : '', st.ind.vwap && b.vwap != null ? `VWAP ${fmtP(b.vwap)}` : '',
+      st.ind.macd && b.hist != null ? `MACD ${fmtS(b.macd)} · Sig ${fmtS(b.sig)} · Hist ${fmtS(b.hist)}` : '', st.ind.rsi && b.rsi != null ? `RSI ${b.rsi.toFixed(1)}` : ''];
+    lines.forEach((s, i) => { if (!s) return; const d = document.createElement('div'); d.textContent = s; if (i === 0) d.style.fontWeight = 600; if (i === 3) d.style.color = up ? 'var(--up)' : 'var(--dn)'; tip.append(d); });
+    const r = wrap.getBoundingClientRect(); let tx = e.clientX - r.left + 14, ty = e.clientY - r.top + 14;
+    tip.style.display = 'block';
+    if (tx + tip.offsetWidth > r.width) tx -= tip.offsetWidth + 28;
+    if (ty + tip.offsetHeight > r.height) ty -= tip.offsetHeight + 28;
+    tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
+  } else tip.style.display = 'none';
+  draw();
+  if (hoverSpike && !wrap.style.cursor) wrap.style.cursor = 'pointer';
+});
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  { const r = wrap.getBoundingClientRect(), ap = axisPane(e.clientX - r.left, e.clientY - r.top);
+    if (ap) { setScale(ap, e.deltaY < 0 ? 1.15 : 1 / 1.15); return; } }
+  const opts = [30, 60, 120, 240, 480, 960, 1920, 3840];
+  let i = opts.findIndex(v => v >= st.cnt); if (i < 0) i = opts.length - 1;
+  i = Math.max(0, Math.min(opts.length - 1, i + (e.deltaY > 0 ? 1 : -1)));
+  st.cnt = opts[i];
+  if (![...$('cnt').options].some(o => +o.value === st.cnt)) $('cnt').add(new Option(st.cnt, st.cnt));
+  offset = Math.max(minOff(), Math.min(maxOff(), offset));
+  if (bars.length < st.cnt) loadOlder();
+  $('cnt').value = String(st.cnt); save(); draw();
+}, {passive: false});
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowLeft') { offset = Math.min(maxOff(), offset + 5); if (offset >= maxOff() - 5) loadOlder(); draw(); }
+  if (e.key === 'ArrowRight') { offset = Math.max(minOff(), offset - 5); draw(); }
+});
+
+$('mkt').onchange = e => { st.mkt = e.target.value; save(); mktUI(); connect(); };
+$('cnt').onchange = e => { st.cnt = +e.target.value; save(); if (bars.length < st.cnt) loadOlder(); draw(); };
+$('wmode').onchange = e => { st.wmode = e.target.value; save(); draw(); };
+$('k').onchange = e => { st.k = +e.target.value; save(); draw(); side(); };
+function vpOn() { if (!st.ind.vp) { st.ind.vp = true; $('i-vp').checked = true; save(); } }
+function vpUI() {
+  $('vpc').style.opacity = st.ind.vp ? 1 : .75;
+  const showR = st.vpMode !== 'all';
+  $('vpClear').hidden = !showR || !st.vpR;
+  $('vpPick').setAttribute('aria-pressed', selMode); $('vpPick').textContent = selMode ? 'Kéo trên biểu đồ để chọn…' : (st.vpR ? 'Chọn lại khoảng' : 'Chọn khoảng trên biểu đồ');
+  wrap.classList.toggle('pick', selMode);
+  const r = vpInfo.range;
+  $('vpTxt').textContent = !showR ? '' : st.vpR ? `${fmtDT(st.vpR.a)} → ${fmtDT(st.vpR.b)}${r ? ` · ${r.n} nến` : ''}` : 'Bấm nút rồi kéo chuột qua các nến muốn tính.';
+}
+for (const id of ['vpMode', 'vpRows', 'vpVA']) $(id).onchange = e => { vpOn(); st[id] = id === 'vpMode' ? e.target.value : +e.target.value; if (id === 'vpMode' && st.vpMode !== 'all' && !st.vpR) selMode = true; save(); draw(); side(); vpUI(); };
+$('vpPick').onclick = () => { vpOn(); selMode = !selMode; if (selMode && st.vpMode === 'all') { st.vpMode = 'both'; $('vpMode').value = 'both'; save(); } draw(); side(); };
+$('vpClear').onclick = () => { st.vpR = null; save(); draw(); side(); vpUI(); };
+$('live').onclick = () => { offset = 0; ys.lock = null; ys.vpp = ys.mpp = null; draw(); };
+$('auto').onclick = () => { ys.lock = null; ys.vpp = ys.mpp = null; draw(); };
+function wideUI() { document.body.classList.toggle('wide', !!st.wide); $('wide').textContent = st.wide ? 'Hiện cột thông tin' : 'Mở rộng biểu đồ'; draw(); }
+const isPhone = () => matchMedia('(max-width:700px)').matches;
+$('wide').onclick = () => { if (isPhone()) { document.body.classList.toggle('mside'); return; } st.wide = !st.wide; save(); wideUI(); };
+wideUI();
+$('retry').onclick = connect;
+$('demo').onclick = demo;
+// Kính lúp: phóng to khu vực quanh cột khối lượng đột biến
+function openLens(i) {
+  const b = bars[i]; if (!b) return;
+  lensIdx = i;
+  const lw = Math.min(380, wrap.clientWidth - 20), D = lw;
+  const lc = $('lensCv'), dpr = devicePixelRatio || 1;
+  lc.width = D * dpr; lc.height = D * dpr; lc.style.width = lc.style.height = D + 'px';
+  const c = lc.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const th = document.documentElement.dataset.theme, dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  c.fillStyle = dark ? '#1d1f22' : '#fff'; c.fillRect(0, 0, D, D);
+  const N = 12, a = Math.max(0, i - N), z = Math.min(bars.length - 1, i + N), list = bars.slice(a, z + 1);
+  let hi = -Infinity, lo = Infinity, vm = 0;
+  for (const x of list) { hi = Math.max(hi, x.h); lo = Math.min(lo, x.l); vm = Math.max(vm, x.v); }
+  const pad = (hi - lo) * .1 || 1; hi += pad; lo -= pad;
+  const top = 46, pH = D * .5, vY = top + pH + 10, vH = D * .26, slot = (D - 40) / (2 * N + 1), x0 = 20 + (N - (i - a)) * slot;
+  const Y = p => top + (hi - p) / (hi - lo) * pH;
+  c.font = '11px Geist,system-ui,sans-serif'; c.textBaseline = 'middle'; c.fillStyle = dark ? '#9aa0a8' : '#5d6168'; c.textAlign = 'center';
+  c.textAlign = 'start'; c.fillText(fmtP(hi - pad), D * .62, top - 4); c.fillText(fmtP(lo + pad), D * .12, top + pH + 2); c.textAlign = 'center';
+  list.forEach((x, j) => {
+    const cx = x0 + (j + .5) * slot, w = slot * .7, up = x.c >= x.o, sp = x.mult >= st.k, me = a + j === i;
+    if (me) { c.fillStyle = '#ff4f0018'; c.fillRect(cx - slot / 2, top - 4, slot, vY + vH - top + 4); }
+    c.strokeStyle = up ? '#0b8f5a' : '#d8323f'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(cx, Y(x.h)); c.lineTo(cx, Y(x.l)); c.stroke();
+    c.fillStyle = up ? '#0b8f5a' : '#d8323f';
+    c.fillRect(cx - w / 2, Y(Math.max(x.o, x.c)), w, Math.max(1.5, Y(Math.min(x.o, x.c)) - Y(Math.max(x.o, x.c))));
+    const h = x.v / vm * vH;
+    c.fillStyle = sp ? (up ? '#8a9099' : '#111214') : (up ? '#3fbf86' : '#ec6b74');
+    c.fillRect(cx - w / 2, vY + vH - h, w, h);
+    if (sp) { c.fillStyle = '#ff4f00'; c.font = '600 11px Geist,system-ui,sans-serif'; c.fillText(x.mult.toFixed(1) + '×', cx, vY + vH - h - 8); c.font = '11px Geist,system-ui,sans-serif'; }
+  });
+  c.fillStyle = dark ? '#eceef1' : '#111214'; c.font = '600 13px Geist,system-ui,sans-serif';
+  c.fillText(fmtDT(b.t), D / 2, 22);
+  c.textAlign = 'start';
+  const up = b.c >= b.o, chg = (b.c - b.o) / b.o * 100;
+  $('lensInfo').textContent = '';
+  for (const [k, v, col] of [
+    ['Khối lượng', `${fmtV(b.v)} ${base()} · ${b.mult ? b.mult.toFixed(1) + '× TB 20 nến' : ''}`, b.mult >= st.k ? '#ff4f00' : ''],
+    ['Kiểu', b.mult >= st.k ? (up ? 'Mua mạnh (nến tăng)' : 'Xả mạnh (nến giảm)') : (up ? 'Nến tăng' : 'Nến giảm'), up ? 'var(--up)' : 'var(--dn)'],
+    ['Giá', `Mở ${fmtP(b.o)} · Đóng ${fmtP(b.c)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)`, ''],
+    ['Biên độ', `${fmtP(b.l)} – ${fmtP(b.h)}`, '']]) {
+    const d = document.createElement('div'), s1 = document.createElement('span'), s2 = document.createElement('span');
+    s1.textContent = k; s2.textContent = v; if (col) s2.style.color = col; d.append(s1, s2); $('lensInfo').append(d);
+  }
+  const L = $('lens'); L.hidden = false;
+  const lay = layout.find(l => l.b === b), r = wrap.clientWidth;
+  let lx = lay ? lay.x + lay.w / 2 - D / 2 : r / 2 - D / 2;
+  lx = Math.max(6, Math.min(r - D - 6, lx));
+  L.style.left = lx + 'px'; L.style.top = '10px';
+  tip.style.display = 'none';
+}
+function closeLens() { $('lens').hidden = true; lensIdx = -1; }
+$('lens').addEventListener('pointerdown', e => e.stopPropagation());
+$('lens').addEventListener('pointermove', e => e.stopPropagation());
+$('lens').addEventListener('pointerup', e => e.stopPropagation());
+$('lens').addEventListener('wheel', e => e.stopPropagation());
+$('lensX').onclick = closeLens;
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeLens(); if (dMode || dPend) { dMode = null; dPend = null; dUI(); draw(); } }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && (dSel >= 0 || srSel != null) && !/INPUT|SELECT/.test(e.target.tagName)) $('bDel').click();
+});
+// Tìm đường tự vẽ dưới con trỏ: đầu mút (để kéo điểm) hoặc thân đường (để dời cả đường)
+function dHit(x, y) {
+  let best = null;
+  for (const h of dHits) {
+    if (h.box) {
+      const xl = Math.min(h.X1, h.X2), xr = Math.max(h.X1, h.X2), ym = (h.T + h.B) / 2, xm = (xl + xr) / 2;
+      if (h.k === dSel) for (const [p, hx, hy] of [['eL', xl, ym], ['eR', xr, ym], ['eT', xm, h.T], ['eB', xm, h.B]]) { const d = Math.hypot(hx - x, hy - y); if (d <= 8 && (!best || d < best.d)) best = {k: h.k, part: p, d}; }
+      for (const [p, hx, hy] of [['a', h.X1, h.Y1], ['b', h.X2, h.Y2], ['ab', h.X1, h.Y2], ['ba', h.X2, h.Y1]]) { const d = Math.hypot(hx - x, hy - y); if (d <= 8 && (!best || d < best.d)) best = {k: h.k, part: p, d}; }
+      const ins = x >= h.L && x <= h.R && y >= h.T && y <= h.B, edge = Math.min(Math.abs(x - h.L), Math.abs(x - h.R), Math.abs(y - h.T), Math.abs(y - h.B));
+      const near = x >= h.L - 5 && x <= h.R + 5 && y >= h.T - 5 && y <= h.B + 5 && edge <= 5;
+      if ((near || (ins && h.k === dSel)) && !best) best = {k: h.k, part: 'line', d: 9};
+      continue;
+    }
+    if (h.h) { const d = Math.abs(h.y - y); if (d <= 5 && x < axisX && (!best || d < best.d)) best = {k: h.k, part: 'line', d}; continue; }
+    for (const [p, hx, hy] of [['a', h.x1, h.y1], ['b', h.x2, h.y2]]) { const d = Math.hypot(hx - x, hy - y); if (d <= 8 && (!best || d < best.d)) best = {k: h.k, part: p, d}; }
+    const vx = h.ex - h.x1, vy = h.ey - h.y1, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((x - h.x1) * vx + (y - h.y1) * vy) / L2));
+    const d = Math.hypot(h.x1 + u * vx - x, h.y1 + u * vy - y); if (d <= 5 && (!best || d + 3 < best.d)) best = {k: h.k, part: 'line', d: d + 3};
+  }
+  return best;
+}
+function dUI() {
+  $('dH').setAttribute('aria-pressed', dMode === 'h'); $('dB').setAttribute('aria-pressed', dMode === 'b'); $('dT').setAttribute('aria-pressed', dMode === 't'); $('dMag').setAttribute('aria-pressed', !!st.dMag);
+  const d = dList()[dSel]; $('dExt').disabled = !(d && d.type !== 'h'); $('dCol').disabled = !d; $('dColI').style.color = d && d.c || '#2962ff'; $('dExt').setAttribute('aria-pressed', !!(d && d.ext));
+}
+$('dH').onclick = () => { dMode = dMode === 'h' ? null : 'h'; dPend = null; dUI(); draw(); };
+$('dT').onclick = () => { dMode = dMode === 't' ? null : 't'; dPend = null; dUI(); draw(); };
+$('dB').onclick = () => { dMode = dMode === 'b' ? null : 'b'; dPend = null; dUI(); draw(); };
+const DCOLS = ['#2962ff', '#a3a8b0', '#d8323f', '#0b8f5a', '#ff9800', '#8e44ad', '#111214'];
+$('dCol').onclick = () => { const d = dList()[dSel]; if (!d) return; d.c = DCOLS[(DCOLS.indexOf(d.c || DCOLS[0]) + 1) % DCOLS.length]; save(); dUI(); draw(); };
+$('dBar').addEventListener('pointerdown', e => e.stopPropagation());
+$('dBar').addEventListener('dblclick', e => e.stopPropagation());
+$('bCol').onclick = () => $('dCol').click();
+$('bExt').onclick = () => $('dExt').click();
+$('bDel').onclick = () => {
+  if (dSel >= 0) dList().splice(dSel, 1);
+  else if (typeof srSel === 'number') srMan().splice(srSel, 1);
+  else if (srSel) srHid().push(srSel.auto);
+  dSel = -1; srSel = null; save(); dUI(); draw(); side();
+};
+$('dMag').onclick = () => { st.dMag = !st.dMag; save(); dUI(); };
+$('dExt').onclick = () => { const d = dList()[dSel]; if (d && d.type !== 'h') { d.ext = !d.ext; save(); dUI(); draw(); } };
+$('dClr').onclick = () => { if (!dList().length) return; st.draws[`${st.ex}:${st.mkt}:${SYM}`] = []; dSel = -1; save(); dUI(); draw(); };
+dUI();
+const ro = new ResizeObserver(draw); ro.observe(wrap);
+// Thanh trên cùng xuống dòng khi màn hình hẹp: biểu đồ tự trừ đúng chiều cao còn lại
+new ResizeObserver(() => document.documentElement.style.setProperty('--hh', $('top').offsetHeight + 'px')).observe($('top'));
+wrap.addEventListener('dblclick', e => {
+  { const r0 = wrap.getBoundingClientRect(), h = dHit(e.clientX - r0.left, e.clientY - r0.top); if (h) { dList().splice(h.k, 1); dSel = -1; save(); dUI(); draw(); return; } }
+  { const r0 = wrap.getBoundingClientRect(), h = srHit(e.clientY - r0.top, e.clientX - r0.left); if (h && h.it.man) { srMan().splice(h.it.k, 1); srSel = null; save(); draw(); side(); return; } }
+  const r = wrap.getBoundingClientRect(), ap = axisPane(e.clientX - r.left, e.clientY - r.top);
+  if (ap === 'price' || (!ap && e.clientY - r.top < (paneY.price ? paneY.price[1] : 0))) { ys.lock = null; }
+  else if (ap === 'vol') ys.vpp = null; else if (ap === 'macd') ys.mpp = null;
+  draw();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+// Trạng thái: bao lâu từ lệnh khớp gần nhất
+setInterval(() => {
+  if (!ws || demoT || ws.readyState !== 1 || !lastMsg) return;
+  const ago = Math.round((Date.now() - (lastPriceTs || lastMsg)) / 1000);
+  status(`Trực tiếp · ${st.mkt === 'spot' ? 'Spot' : 'Hợp đồng'} · cập nhật ${ago < 2 ? 'vừa xong' : ago + ' giây trước'}`, ago < 20 ? 'var(--up)' : 'var(--acc)');
+}, 1000);
+// Vẽ lại mỗi giây để đồng hồ đếm ngược chạy
+setInterval(() => { if (bars.length) schedule(); }, 1000);
+// Định kỳ lấy lại các nến mới nhất từ sàn (REST) để sửa sai lệch nếu websocket rớt gói
+async function resync() {
+  if (syncing || demoT || !bars.length || location.hash === '#demo') return;
+  syncing = true; const g = gen;
+  try {
+    const j = await (await fetch(EX().hist(0, 5), {cache: 'no-store'})).json(), rows = EX().rows(j);
+    if (g === gen && rows.length) upsert(rows.slice().sort((a, b) => a[0] - b[0]), 1);
+  } catch (e) {}
+  syncing = false;
+}
+setInterval(resync, 15000);
+// Quay lại tab, có mạng lại: lấy số liệu ngay và kiểm tra kết nối
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !demoT) { resync(); if (!ws || ws.readyState > 1) reconnect(); } });
+addEventListener('online', () => { if (!demoT) { reconnect(); resync(); } });
+// Nếu im lặng quá 60 giây thì kết nối lại
+setInterval(() => { if (ws && lastMsg && Date.now() - lastMsg > 30000) { lastMsg = 0; reconnect(); resync(); } }, 10000);
+
+if (location.hash === '#demo') demo(); else { connect(); loadSymbols(); }
+}
+</script>
+</body>
+</html>
