@@ -752,9 +752,11 @@ function demo() {
 
 // Màu: khối lượng càng lớn (theo thứ hạng trong khung nhìn) thì càng đậm
 function color(up, t, wick) {
-  const L = (up ? 74 : 78) - t * (up ? 50 : 46) - (wick ? 6 : 0);
+  // Nến giảm: đỏ tươi, khối lượng lớn thì đỏ đậm sắc hơn nhưng không ngả nâu
+  if (!up) return `hsl(358 ${75 + t * 25}% ${80 - t * 32 - (wick ? 6 : 0)}%)`;
+  const L = 74 - t * 50 - (wick ? 6 : 0);
   const S = 40 + t * 50;
-  return `hsl(${up ? 152 : 354} ${S}% ${L}%)`;
+  return `hsl(152 ${S}% ${L}%)`;
 }
 for (const [i, t] of [[1, 0], [2, .35], [3, .7], [4, 1]]) $('lg' + i).style.background = `linear-gradient(90deg,${color(true, t)} 50%,${color(false, t)} 50%)`;
 
