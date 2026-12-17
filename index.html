@@ -227,6 +227,19 @@ window.leanQR = (() => { const exports = {}; "use strict";const t=[.2,3/8,5/9,2/
 <script>
 // Đồng bộ cài đặt giữa các thiết bị: lưu vào một Gist bí mật trên GitHub của anh/chị.
 // Máy nào chỉnh sau cùng thì các máy khác theo máy đó. Mã truy cập chỉ nằm trong trình duyệt của từng máy.
+const WEB_URL = 'https://dungchungmaker.github.io/theo-doi-trading/';
+// Bản mở từ file trên máy: chuyển sang bản web, mang theo cài đặt cũ của máy này
+if (location.protocol === 'file:' && location.hash !== '#demo') {
+  const s = localStorage.getItem('xautvol');
+  location.replace(WEB_URL + (s ? '#nhap=' + encodeURIComponent(s) : ''));
+}
+{
+  const m = location.hash.match(/^#nhap=(.+)$/);
+  if (m) {
+    try { const s = decodeURIComponent(m[1]); JSON.parse(s); localStorage.setItem('xautvol', s); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
 window.SYNC = (() => {
   const K = 'xautvol', KS = 'xautvol_sync', FILE = 'bieu-do-dong-bo.json', API = 'https://api.github.com';
   let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(KS) || '{}') || {}; } catch (e) {}
@@ -465,7 +478,7 @@ $('syNow').onclick = () => SYNC.now();
 $('syOffB').onclick = () => SYNC.disconnect();
 $('syQr').onclick = () => {
   const show = $('syCv').hidden; $('syCv').hidden = $('syQrTxt').hidden = !show; if (!show) return;
-  const page = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://dungchungmaker.github.io/theo-doi-trading/';
+  const page = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : WEB_URL;
   try { leanQR.generate(page + '#dongbo=' + SYNC.tok).toCanvas($('syCv'), {on: [0, 0, 0, 255], off: [255, 255, 255, 255]}); } catch (e) { $('syQrTxt').textContent = 'Không tạo được mã QR'; }
 };
 $('pSync').addEventListener('toggle', e => { if (e.newState !== 'open') { $('syCv').hidden = $('syQrTxt').hidden = true; } });
