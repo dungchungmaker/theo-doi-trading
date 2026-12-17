@@ -1166,18 +1166,23 @@ function draw() {
     ctx.fillStyle = '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(last.c), x0 + plotW + 8, ly);
     ctx.font = '500 11px Geist,system-ui,sans-serif'; ctx.fillStyle = '#ffffffd9'; ctx.fillText(cd, x0 + plotW + 8, ly + 16);
   }
-  // Đường ngang theo con trỏ: giá tại dòng con trỏ, bên dưới là khoảng cách StopLoss tính từ giá hiện tại
+  // Đường ngang theo con trỏ: giá tại dòng con trỏ, bên dưới là StopLoss gợi ý nếu vào lệnh ở giá đó
+  // (dưới giá hiện tại tính như lệnh mua, trên giá hiện tại tính như lệnh bán; SL cách 1,5 × ATR 14 của khung đang xem)
   if (mouse && mouse.x >= x0 && mouse.x <= x0 + plotW && mouse.y > 0 && mouse.y < priceH) {
-    const cy = Math.round(mouse.y) + .5, p = priceAt(mouse.y), dist = p - last.c, pct = last.c ? Math.abs(dist) / last.c * 100 : 0;
-    ctx.setLineDash([]); ctx.strokeStyle = dark ? '#ffffff55' : '#00000040'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x0 + plotW, cy); ctx.stroke();
-    const bx = x0 + plotW + 2, bw = axisW - 4, top = Math.max(0, Math.min(priceH - 50, cy - 10));
+    const cy = Math.round(mouse.y) + .5, p = priceAt(mouse.y), buy = p <= last.c;
+    let atr = 0; { const n = Math.min(14, bars.length - 1); for (let i = bars.length - n; i < bars.length; i++) { const b = bars[i], pc = bars[i - 1].c; atr += Math.max(b.h - b.l, Math.abs(b.h - pc), Math.abs(b.l - pc)); } atr = n > 0 ? atr / n : 0; }
+    const sl = buy ? p - 1.5 * atr : p + 1.5 * atr, sy = Math.round(py(sl)) + .5;
+    ctx.setLineDash([]); ctx.lineWidth = 1;
+    ctx.strokeStyle = dark ? '#ffffff55' : '#00000040'; ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x0 + plotW, cy); ctx.stroke();
+    if (atr && sy > 0 && sy < priceH) { ctx.strokeStyle = '#ff6d00aa'; ctx.beginPath(); ctx.moveTo(x0, sy); ctx.lineTo(x0 + plotW, sy); ctx.stroke(); }
+    const bx = x0 + plotW + 2, bw = axisW - 4, top = Math.max(0, Math.min(priceH - 52, cy - 10));
     ctx.fillStyle = dark ? '#e8e8e8' : '#1d1f22'; ctx.fillRect(bx, top, bw, 20);
     ctx.fillStyle = dark ? '#111' : '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(p), bx + 6, top + 10);
-    ctx.fillStyle = '#ff6d00'; ctx.fillRect(bx, top + 20, bw, 30);
-    ctx.fillStyle = '#fff'; ctx.font = '600 11px Geist,system-ui,sans-serif';
-    ctx.fillText('SL ' + (dist < 0 ? '▼' : '▲') + fmtP(Math.abs(dist)), bx + 4, top + 29);
-    ctx.font = '500 10px Geist,system-ui,sans-serif'; ctx.fillText(pct.toFixed(2) + '%', bx + 4, top + 42);
+    if (atr) {
+      ctx.fillStyle = '#ff6d00'; ctx.fillRect(bx, top + 20, bw, 32);
+      ctx.fillStyle = '#fff'; ctx.font = '500 10px Geist,system-ui,sans-serif'; ctx.fillText(buy ? 'SL mua ▼' : 'SL bán ▲', bx + 4, top + 29);
+      ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(sl), bx + 4, top + 43);
+    }
     ctx.font = F;
   }
   ctx.fillStyle = mute; ctx.font = F; ctx.fillText('KL', x0 + plotW + 8, V.y + 8); ctx.fillText(fmtV(vTop), x0 + plotW + 8, V.y + 24);
