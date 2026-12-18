@@ -335,8 +335,8 @@ window.SYNC = (() => {
   for (const ev of ['pointerdown', 'pointerup', 'keydown', 'wheel', 'touchstart', 'touchend', 'change']) addEventListener(ev, () => { lastInput = Date.now(); }, {passive: true, capture: true});
   const back = () => { if (document.visibilityState === 'visible' && Date.now() - lastPull > 4000) run(true); };
   document.addEventListener('visibilitychange', back); addEventListener('focus', back);
-  // Kiểm tra định kỳ; chỉ tải lại khi anh/chị không thao tác trong 20 giây
-  setInterval(() => { if (cfg.tok && document.visibilityState === 'visible') run(Date.now() - lastInput > 20000); }, 30000);
+  // Kiểm tra định kỳ mỗi 15 giây; chỉ tải lại khi anh/chị không thao tác trong 15 giây
+  setInterval(() => { if (cfg.tok && document.visibilityState === 'visible') run(Date.now() - lastInput > 15000); }, 15000);
   // Rời trang, chuyển app hay tắt màn hình: đẩy ngay thay đổi chưa lưu (điện thoại hay đóng app rất nhanh)
   const flush = () => {
     if (!cfg.tok || !cfg.id || !cfg.dirty) return;
@@ -1708,7 +1708,7 @@ async function resync() {
   syncing = true; const g = gen;
   try {
     const j = await (await fetch(EX().hist(0, 5), {cache: 'no-store'})).json(), rows = EX().rows(j);
-    if (g === gen && rows.length) upsert(rows.slice().sort((a, b) => a[0] - b[0]), 1);
+    if (g === gen && rows.length) { upsert(rows.slice().sort((a, b) => a[0] - b[0]), 1); lastPriceTs = Date.now(); }
   } catch (e) {}
   syncing = false;
 }
