@@ -760,7 +760,7 @@ function demo() {
 }
 
 // Số trên nến: nét mảnh, chữ cao và hẹp (kéo hẹp ngang) cho dễ đọc mà không che nến
-function numTxt(c, t, x, y) { c.save(); c.font = '300 13px Geist,"Segoe UI",system-ui,sans-serif'; c.translate(x, y); c.scale(.68, 1); c.fillText(t, 0, 0); c.restore(); }
+function numTxt(c, t, x, y) { c.save(); c.font = '300 16px Geist,"Segoe UI",system-ui,sans-serif'; c.translate(x, y); c.scale(.56, 1); c.fillText(t, 0, 0); c.restore(); }
 // Màu: khối lượng càng lớn (theo thứ hạng trong khung nhìn) thì càng đậm
 function color(up, t, wick) {
   // Nến giảm: đỏ tươi, khối lượng lớn thì đỏ đậm sắc hơn nhưng không ngả nâu
@@ -982,7 +982,7 @@ function draw() {
     if (b.v > vTop) {
       // Cột bị cắt: răng cưa ở đỉnh và ghi số lần so với trung bình
       ctx.fillStyle = '#ff4f00'; ctx.fillRect(bx, V.y + 1, ww, 3);
-      if (ww >= 18) { ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; numTxt(ctx, b.mult ? b.mult.toFixed(1) + '×' : '↑', cx, V.y + 15); ctx.textAlign = 'start'; ctx.font = F; }
+      if (ww >= 18) { ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; numTxt(ctx, b.mult ? b.mult.toFixed(1) + '×' : '↑', cx, V.y + 17); ctx.textAlign = 'start'; ctx.font = F; }
     }
   });
   ctx.restore();
@@ -1144,7 +1144,7 @@ function draw() {
       const ty = py(b.h) - 6;
       ctx.beginPath(); ctx.moveTo(cx, ty); ctx.lineTo(cx - 5, ty - 8); ctx.lineTo(cx + 5, ty - 8); ctx.closePath(); ctx.fill();
       ctx.textAlign = 'center';
-      numTxt(ctx, b.mult.toFixed(1) + '×', cx, ty - 17);
+      numTxt(ctx, b.mult.toFixed(1) + '×', cx, ty - 19);
       ctx.textAlign = 'start'; ctx.font = F;
     }
     if (i === hover) { ctx.fillStyle = dark ? '#ffffff12' : '#0000000d'; ctx.fillRect(bx - g / 2, 0, w + g, avail); }
