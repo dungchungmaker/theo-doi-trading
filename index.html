@@ -277,6 +277,7 @@ window.SYNC = (() => {
   }
   function apply(d) {
     localStorage.setItem(K, d.s); cfg.t = d.t; cfg.synced = d.s; cfg.dirty = false; keep();
+    if (!started) { say('Đã nhận cài đặt mới nhất'); return; }   // trang chưa vẽ: chỉ cần ghi lại, không phải tải lại
     say('Đã nhận cài đặt mới từ máy khác, đang tải lại…'); setTimeout(() => location.reload(), 300);
   }
   // Một vòng đồng bộ: đọc bản trên mạng, bản nào chỉnh sau thì thắng
@@ -342,13 +343,18 @@ window.SYNC = (() => {
   };
   addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
-  if (cfg.tok) setTimeout(() => run(true), 300); else say('Chưa bật đồng bộ');
-  return {changed, connect, disconnect, now: () => run(true), on: f => listeners.push(f),
+  // Mở trang: lấy cài đặt mới nhất trước rồi mới vẽ (chờ tối đa 2,5 giây), để khỏi phải tải lại trang lần nữa
+  let started = false;
+  const ready = new Promise(res => {
+    if (!cfg.tok) { say('Chưa bật đồng bộ'); return res(); }
+    const t = setTimeout(res, 2500); run(true).finally(() => { clearTimeout(t); res(); });
+  }).then(() => { started = true; });
+  return {ready, changed, connect, disconnect, now: () => run(true), on: f => listeners.push(f),
     get active() { return !!cfg.tok; }, get tok() { return cfg.tok || ''; }, get msg() { return msg; }, get err() { return err; }};
 })();
 </script>
 <script>
-{
+SYNC.ready.then(() => {
 // Đặt đường dẫn về web chính ở đây, ví dụ 'index.html'. Để trống thì ẩn nút.
 const HOME_URL = '';
 let SYM = 'XAUTUSDT';
@@ -1712,7 +1718,7 @@ addEventListener('online', () => { if (!demoT) { reconnect(); resync(); } });
 setInterval(() => { if (ws && lastMsg && Date.now() - lastMsg > 30000) { lastMsg = 0; reconnect(); resync(); } }, 10000);
 
 if (location.hash === '#demo') demo(); else { connect(); loadSymbols(); }
-}
+});
 </script>
 </body>
 </html>
