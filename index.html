@@ -162,14 +162,14 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
       2. Ô <b>Expiration</b> chọn <b>No expiration</b>, giữ đúng một ô đánh dấu <b>gist</b>, bấm <b>Generate token</b>.<br>
       3. Chép mã (bắt đầu bằng ghp_) dán vào ô dưới, bấm Bật đồng bộ.<br>
       Máy khác dán cùng mã đó. Điện thoại: bấm "Mã QR cho điện thoại" trên máy tính rồi quét bằng camera.</span>
-      <input id="syTok" type="password" placeholder="Dán mã ghp_… vào đây" autocomplete="off" spellcheck="false">
+      <input id="syTok" type="password" placeholder="Dán mã ghp_… hoặc liên kết từ mã QR" autocomplete="off" spellcheck="false">
       <button id="syGo" type="button">Bật đồng bộ</button>
     </div>
     <div id="syOn" hidden>
       <button id="syNow" type="button">Đồng bộ ngay</button>
       <button id="syQr" type="button">Mã QR cho điện thoại</button>
       <canvas id="syCv" hidden></canvas>
-      <span id="syQrTxt" class="syHelp" hidden>Mở camera điện thoại, quét mã này rồi mở liên kết bằng Chrome. Đừng chụp hay gửi mã này cho người khác.</span>
+      <span id="syQrTxt" class="syHelp" hidden>Mở camera điện thoại, quét mã này rồi mở liên kết bằng Chrome. Nếu app trên màn hình chính vẫn chưa đồng bộ: quét lại, chọn Sao chép liên kết, mở app, bấm ☁ Đồng bộ, dán vào ô rồi bấm Bật đồng bộ. Đừng chụp hay gửi mã này cho người khác.</span>
       <button id="syOffB" type="button">Tắt đồng bộ trên máy này</button>
     </div>
   </div>
@@ -319,7 +319,9 @@ window.SYNC = (() => {
     clearTimeout(pushT); pushT = setTimeout(() => run(false), 1500);
   }
   async function connect(tok) {
-    tok = String(tok || '').trim(); if (!tok) return;
+    // Nhận cả mã ghp_… lẫn cả liên kết chép từ mã QR (…#dongbo=<mã>)
+    tok = String(tok || '').trim(); const m = tok.match(/#dongbo=([\w-]+)/) || tok.match(/\b(ghp_\w+|github_pat_\w+)/); if (m) tok = m[1];
+    if (!tok) return;
     cfg = {tok, t: 0}; keep();          // máy mới kết nối: nhận cài đặt đang có trên mạng
     await run(true);
   }
