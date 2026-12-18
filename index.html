@@ -11,7 +11,7 @@
 <title>Nến theo khối lượng</title>
 <meta name="claude:search" content="Biểu đồ nến trực tiếp nhiều khung thời gian (1 phút đến 1 tuần) kèm chỉ báo Volume Profile, MACD, RSI, EMA, Bollinger Bands và VWAP của vàng token XAUTUSDT trên sàn Bitget, trong đó độ rộng mỗi cây nến tỉ lệ với khối lượng giao dịch và nến khối lượng lớn có màu đậm hơn. Người xem theo dõi giá, phóng to thu nhỏ, kéo xem lịch sử và nhận đánh dấu khi khối lượng tăng đột biến. Giống biểu đồ equivolume hoặc candlevolume.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#eceef1);--mute:light-dark(#5d6168,#9aa0a8);--line:light-dark(#d6d8dc,#2c2f34);--acc:#ff4f00;--up:#0b8f5a;--dn:#d8323f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -980,7 +980,7 @@ function draw() {
     if (b.v > vTop) {
       // Cột bị cắt: răng cưa ở đỉnh và ghi số lần so với trung bình
       ctx.fillStyle = '#ff4f00'; ctx.fillRect(bx, V.y + 1, ww, 3);
-      if (ww >= 18) { ctx.fillStyle = '#fff'; ctx.font = '400 10px Geist,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(b.mult ? b.mult.toFixed(1) + '×' : '↑', cx, V.y + 14); ctx.textAlign = 'start'; ctx.font = F; }
+      if (ww >= 18) { ctx.fillStyle = '#fff'; ctx.font = '300 9.5px Geist,"Segoe UI",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(b.mult ? b.mult.toFixed(1) + '×' : '↑', cx, V.y + 14); ctx.textAlign = 'start'; ctx.font = F; }
     }
   });
   ctx.restore();
@@ -994,7 +994,7 @@ function draw() {
     ctx.beginPath(); ctx.ellipse(cx, V.y + V.h - vh / 2, rx, vh / 2 + 10, 0, 0, Math.PI * 2); ctx.stroke();
     const yh = py(b.h), yl = py(b.l);
     if (yl > 0 && yh < priceH) { ctx.beginPath(); ctx.ellipse(cx, (yh + yl) / 2, rx, (yl - yh) / 2 + 14, 0, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.setLineDash([]); ctx.fillStyle = '#ff4f00'; ctx.font = '400 10px Geist,system-ui,sans-serif'; const lx = cx + rx + 6 + 90 > x0 + plotW ? cx - rx - 6 : cx + rx + 6;
+    ctx.setLineDash([]); ctx.fillStyle = '#ff4f00'; ctx.font = '300 9.5px Geist,"Segoe UI",system-ui,sans-serif'; const lx = cx + rx + 6 + 90 > x0 + plotW ? cx - rx - 6 : cx + rx + 6;
     ctx.textAlign = lx < cx ? 'end' : 'start'; ctx.fillStyle = dark ? '#1d1f22' : '#fff';
     const ly2 = V.y + V.h - vh / 2, tw = ctx.measureText('Bấm để phóng to').width;
     ctx.fillRect(lx < cx ? lx - tw - 3 : lx - 3, ly2 - 9, tw + 6, 18);
@@ -1141,7 +1141,7 @@ function draw() {
       ctx.fillStyle = '#ff4f00';
       const ty = py(b.h) - 6;
       ctx.beginPath(); ctx.moveTo(cx, ty); ctx.lineTo(cx - 5, ty - 8); ctx.lineTo(cx + 5, ty - 8); ctx.closePath(); ctx.fill();
-      ctx.textAlign = 'center'; ctx.font = '400 10px Geist,system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.font = '300 9.5px Geist,"Segoe UI",system-ui,sans-serif';
       ctx.fillText(b.mult.toFixed(1) + '×', cx, ty - 16);
       ctx.textAlign = 'start'; ctx.font = F;
     }
@@ -1607,7 +1607,7 @@ function openLens(i) {
     const h = x.v / vm * vH;
     c.fillStyle = sp ? (up ? '#8a9099' : '#111214') : (up ? '#3fbf86' : '#ec6b74');
     c.fillRect(cx - w / 2, vY + vH - h, w, h);
-    if (sp) { c.fillStyle = '#ff4f00'; c.font = '400 10px Geist,system-ui,sans-serif'; c.fillText(x.mult.toFixed(1) + '×', cx, vY + vH - h - 8); c.font = '11px Geist,system-ui,sans-serif'; }
+    if (sp) { c.fillStyle = '#ff4f00'; c.font = '300 9.5px Geist,"Segoe UI",system-ui,sans-serif'; c.fillText(x.mult.toFixed(1) + '×', cx, vY + vH - h - 8); c.font = '11px Geist,system-ui,sans-serif'; }
   });
   c.fillStyle = dark ? '#eceef1' : '#111214'; c.font = '600 13px Geist,system-ui,sans-serif';
   c.fillText(fmtDT(b.t), D / 2, 22);
