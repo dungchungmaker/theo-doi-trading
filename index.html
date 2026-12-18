@@ -630,7 +630,7 @@ function schedule() {
 }
 // Đang ở nến mới nhất mà trục giá bị khóa: dịch trục theo giá để giá hiện tại không chạy ra ngoài khung
 function followPrice() {
-  const b = bars[bars.length - 1]; if (!b || !ys.lock || offset > 0) return;
+  const b = bars[bars.length - 1]; if (!b || !ys.lock || ys.lock.free || offset > 0) return;  // đã tự kéo lên/xuống thì giữ nguyên chỗ đang xem
   const h = Math.max(1, lastS.ph - 8), span = ys.lock.ppx * h, lo = ys.lock.top - span, m = span * .08;
   if (b.c > ys.lock.top - m) ys.lock.top = b.c + m; else if (b.c < lo + m) ys.lock.top = b.c - m + span;
 }
@@ -783,7 +783,7 @@ let viewPend = st.view && typeof st.view === 'object' ? st.view : null, viewRead
 function viewSnap() {
   const v = view(), back = offset > 0 && v.length;
   return {off: back ? 0 : offset, rt: back ? v[v.length - 1].t : null,
-    lock: ys.lock ? (back ? {top: ys.lock.top, ppx: ys.lock.ppx} : {ppx: ys.lock.ppx}) : null, vpp: ys.vpp, mpp: ys.mpp};
+    lock: ys.lock ? (back || ys.lock.free ? {top: ys.lock.top, ppx: ys.lock.ppx, free: !!ys.lock.free} : {ppx: ys.lock.ppx}) : null, vpp: ys.vpp, mpp: ys.mpp};
 }
 function applyView() {
   viewReady = true;
@@ -792,7 +792,7 @@ function applyView() {
   if (v.rt != null) { const i = bars.findIndex(b => b.t >= v.rt); offset = i < 0 ? 0 : bars.length - 1 - i; }
   else offset = +v.off || 0;
   offset = Math.max(minOff(), Math.min(maxOff(), offset));
-  if (v.lock && v.lock.ppx > 0) { const h = Math.max(1, lastS.ph - 8), c = bars[bars.length - 1].c; ys.lock = {ppx: v.lock.ppx, top: v.lock.top != null ? v.lock.top : c + v.lock.ppx * h / 2}; }
+  if (v.lock && v.lock.ppx > 0) { const h = Math.max(1, lastS.ph - 8), c = bars[bars.length - 1].c; ys.lock = {ppx: v.lock.ppx, top: v.lock.top != null ? v.lock.top : c + v.lock.ppx * h / 2}; if (v.lock.free) ys.lock.free = true; }
   ys.vpp = v.vpp || null; ys.mpp = v.mpp || null;
   // Khung giá đã lưu không còn chứa nến nào đang xem (giá đã chạy xa) thì để trục giá tự căn
   if (ys.lock) { const vb = view(), h = Math.max(1, lastS.ph - 8), lo = ys.lock.top - ys.lock.ppx * h;
@@ -1512,7 +1512,7 @@ wrap.addEventListener('pointermove', e => {
     const want = Math.round(drag.off + (e.clientX - drag.x) / slotW);
     offset = Math.max(minOff(), Math.min(maxOff(), want));
     if (drag.pc == null && (Math.abs(e.clientY - drag.y) > 2 || Math.abs(e.clientX - drag.x) > 2)) { lockAll(); drag.pc = ys.lock.top; }
-    if (drag.pc != null) ys.lock.top = drag.pc + (e.clientY - drag.y) * ys.lock.ppx;
+    if (drag.pc != null) { ys.lock.top = drag.pc + (e.clientY - drag.y) * ys.lock.ppx; if (Math.abs(e.clientY - drag.y) > 6) ys.lock.free = true; }
     if (want >= maxOff() - 5) loadOlder();
   }
   hover = pick(e); mouse = {x: e.clientX - wrap.getBoundingClientRect().left, y: yv};
