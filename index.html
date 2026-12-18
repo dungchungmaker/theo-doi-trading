@@ -103,6 +103,10 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
 #syc>div{display:flex;flex-direction:column;gap:8px}.syHelp{color:var(--mute);font-size:12px;line-height:1.5}
 #syTxt.bad{color:var(--dn)}#syCv{width:220px;height:220px;image-rendering:pixelated;align-self:center;border:8px solid #fff;border-radius:6px}
 #syBtn.on{color:#2962ff}#syc [hidden]{display:none!important}
+#legc{display:flex;flex-direction:column;gap:5px;padding:12px;max-width:440px;font-size:13px;line-height:1.35}
+.lgh{margin-top:6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.lgr{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:center}.lgr>span:first-child{display:flex;justify-content:center}
+.sw{display:inline-block;width:30px;height:12px;border-radius:2px}.sy{font-weight:400;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -117,7 +121,8 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
   <button type="button" class="tbtn" popovertarget="pSr">Hỗ trợ / Kháng cự ▾</button>
   <button type="button" class="tbtn" popovertarget="pVp">Volume Profile ▾</button>
   <button type="button" class="tbtn" popovertarget="pSet">⚙ Cài đặt ▾</button>
-  <button type="button" class="tbtn" popovertarget="pSync" id="syBtn">☁ Đồng bộ ▾</button></div>
+  <button type="button" class="tbtn" popovertarget="pSync" id="syBtn">☁ Đồng bộ ▾</button>
+  <button type="button" class="tbtn" popovertarget="pLeg">🎨 Chú thích ▾</button></div>
   <span class="grow"></span>
   <span id="price">–</span><span id="chg"></span>
   <a id="home" href="#" hidden>← Trang chính</a>
@@ -152,6 +157,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
     <label>Đột biến khi ≥ <select id="k"><option value="2">2×</option><option value="2.5">2,5×</option><option value="3" selected>3×</option><option value="4">4×</option><option value="5">5×</option></select> TB 20 nến</label>
   </div>
 </div>
+<div id="pLeg" popover class="pop"><div id="legc"><strong>Chú thích màu</strong><strong class="lgh">Nến</strong><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(152 45% 69%),hsl(152 90% 24%))"></i></span><span>Nến tăng: màu càng đậm thì khối lượng càng lớn</span></div><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(358 81% 74%),hsl(358 100% 48%))"></i></span><span>Nến giảm (đỏ tươi): màu càng đậm thì khối lượng càng lớn</span></div><strong class="lgh">Khối lượng đột biến (gấp nhiều lần trung bình 20 nến, mức chỉnh trong Cài đặt)</strong><div class="lgr"><span><i class="sw" style="background:#8a9099"></i></span><span>Cột xám: đột biến ở nến tăng</span></div><div class="lgr"><span><i class="sw" style="background:#111214"></i></span><span>Cột đen: đột biến ở nến giảm</span></div><div class="lgr"><span><b class="sy" style="color:#ff4f00">▼ 6.8×</b></span><span>Dấu cam trên nến: khối lượng gấp bao nhiêu lần trung bình</span></div><strong class="lgh">Hỗ trợ / Kháng cự</strong><div class="lgr"><span><i class="sw" style="background:#0b8f5a2a;border:1px solid #0b8f5a"></i></span><span>Vùng hỗ trợ (giá đang ở trên vùng)</span></div><div class="lgr"><span><i class="sw" style="background:#d8323f2a;border:1px solid #d8323f"></i></span><span>Vùng kháng cự (giá đang ở dưới vùng)</span></div><div class="lgr"><span><i class="sw" style="background:#d8323f12;border:1px solid #d8323f88"></i></span><span>Vùng nhạt, viền mờ: vùng đã bị phá</span></div><div class="lgr"><span><b class="sy" style="color:#d8323f">▌◯</b></span><span>Vạch đậm đầu vùng + vòng tròn: nến gốc tạo ra vùng</span></div><div class="lgr"><span><b class="sy"><span style="color:#0b8f5a">●</span><span style="color:#d8323f">●</span></b></span><span>Chấm đặc: râu nến chạm vùng rồi bật lại</span></div><div class="lgr"><span><b class="sy" style="color:#ff9800">○</b></span><span>Chấm cam rỗng: nến đóng cửa nằm trong vùng</span></div><div class="lgr"><span><b class="sy" style="color:#d8323f">✕</b></span><span>Dấu X: vùng bị phá (2 nến đóng cửa vượt qua)</span></div><div class="lgr"><span><b class="sy" style="color:#0b8f5a">◆</b></span><span>Hình thoi ⇅: vùng bị phá rồi đổi vai (kháng cự thành hỗ trợ hoặc ngược lại)</span></div><strong class="lgh">Đường và nhãn</strong><div class="lgr"><span><i class="sw" style="background:#2962ff;height:3px"></i></span><span>EMA 20 (xanh dương), EMA 50 tím, VWAP hồng</span></div><div class="lgr"><span><i class="sw" style="background:#ff4f00;height:3px"></i></span><span>POC: mức giá khớp nhiều nhất (Volume Profile)</span></div><div class="lgr"><span><i class="sw" style="background:#0b8f5a;height:12px;width:22px"></i></span><span>Nhãn giá hiện tại (xanh tăng / đỏ giảm) + đồng hồ tới lúc đóng nến</span></div><div class="lgr"><span><i class="sw" style="background:#1d1f22;height:12px;width:22px"></i></span><span>Ô tối: giá tại dòng con trỏ</span></div><div class="lgr"><span><i class="sw" style="background:#ff6d00;height:12px;width:22px"></i></span><span>Ô cam SL: giá cắt lỗ gợi ý (1,5 × ATR 14) và đường cam mảnh</span></div></div></div>
 <div id="pSync" popover class="pop">
   <div id="syc">
     <strong>Đồng bộ giữa các máy</strong>
