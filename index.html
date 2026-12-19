@@ -150,7 +150,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
 </div>
 <div id="pSet" popover class="pop">
   <div id="ctrl">
-    <label>Sàn <select id="exSel"><option value="bitget">Bitget</option><option value="binance">Binance</option></select></label>
+    <label>Sàn <select id="exSel"><option value="bitget">Bitget</option><option value="binance">Binance</option><option value="vn">Chứng khoán VN</option></select></label>
     <label>Thị trường <select id="mkt"><option value="spot">Spot</option><option value="fut">Hợp đồng USDT</option></select></label>
     <label>Số nến <select id="cnt"><option>60</option><option selected>120</option><option>240</option><option>480</option><option>960</option><option>1920</option><option>3840</option></select></label>
     <label>Độ rộng nến <select id="wmode"><option value="lin">Tỉ lệ thẳng với khối lượng</option><option value="sqrt">Căn bậc hai (dịu hơn)</option></select></label>
@@ -366,7 +366,7 @@ SYNC.ready.then(() => {
 // Đặt đường dẫn về web chính ở đây, ví dụ 'index.html'. Để trống thì ẩn nút.
 const HOME_URL = '';
 let SYM = 'XAUTUSDT';
-const base = () => SYM.replace(/USDT$/, '');
+const base = () => st.ex === 'vn' ? 'CP' : SYM.replace(/USDT$/, '');
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap'), tip = $('tip');
 const TFS = [
@@ -383,11 +383,55 @@ st.ind = Object.assign({sr: true, ema20:true, ema50:false, bb:false, vwap:false,
 for (const id of ['mkt','cnt','wmode','k','vpMode','vpRows','vpVA']) $(id).value = String(st[id]);
 const tfOf = () => TFS.find(t => t[0] === st.tf) || TFS[0];
 $('tfs').innerHTML = TFS.map(t => `<button type="button" data-tf="${t[0]}" title="${t[1]}">${t[0]}</button>`).join('');
-function mktUI() { const f = st.mkt !== 'spot'; $('mktTag').textContent = (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
+function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn'; $('mktTag').textContent = st.ex === 'vn' ? (VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
 // Chọn mã: danh sách tải từ sàn, kèm các mã hay dùng
 const FAVS = [['XAUTUSDT', 'Vàng XAUT'], ['PAXGUSDT', 'Vàng PAXG'], ['BTCUSDT', 'BTC'], ['ETHUSDT', 'ETH'], ['SOLUSDT', 'SOL'], ['BNBUSDT', 'BNB'], ['XRPUSDT', 'XRP'], ['DOGEUSDT', 'DOGE']];
 // Nguồn dữ liệu: Bitget hoặc Binance (API công khai, chạy thẳng trong trình duyệt)
+// Chứng khoán Việt Nam: nến lấy theo chu kỳ vài giây từ API biểu đồ công khai (DNSE/Entrade), dự phòng KB Securities
+const VN_IDX = new Set(['VNINDEX', 'VN30', 'HNXINDEX', 'HNX30', 'UPCOMINDEX', 'VN100']);
+const VN_FAVS = [['VNINDEX', 'VN-Index'], ['VN30', 'VN30'], ['HNXINDEX', 'HNX-Index'], ['FPT', 'FPT'], ['ICG', 'ICG'], ['DBC', 'DBC'], ['HPG', 'HPG'], ['VCB', 'VCB'], ['MWG', 'MWG'], ['SSI', 'SSI'], ['VNM', 'VNM']];
+// Khung nào sàn không có sẵn thì gộp từ khung nhỏ hơn: [độ phân giải lấy về, số phút gộp hoặc 'W' tuần]
+const VN_RES = {'1m': ['1', 0], '3m': ['1', 3], '5m': ['5', 0], '15m': ['15', 0], '30m': ['30', 0], '1H': ['1H', 0], '4H': ['1H', 240], '12H': ['1H', 720], '1D': ['1D', 0], '1W': ['1D', 'W']};
+const VN_KBS = {'1': '1P', '5': '5P', '15': '15P', '30': '30P', '1H': '60P', '1D': 'day'};
+function vnAgg(rows, how) {
+  if (!how) return rows;
+  const out = new Map();
+  for (const r of rows) {
+    let k;
+    if (how === 'W') { const d = new Date(r[0] + 7 * 36e5); const wd = (d.getUTCDay() + 6) % 7; k = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd) - 7 * 36e5; }
+    else k = Math.floor((r[0] + 7 * 36e5) / (how * 6e4)) * how * 6e4 - 7 * 36e5;
+    const b = out.get(k);
+    if (!b) out.set(k, [k, r[1], r[2], r[3], r[4], r[5]]);
+    else { b[2] = Math.max(b[2], r[2]); b[3] = Math.min(b[3], r[3]); b[4] = r[4]; b[5] += r[5]; }
+  }
+  return [...out.values()];
+}
+async function vnLoad(end, limit) {
+  const [res, how] = VN_RES[st.tf] || VN_RES['1D'], idx = VN_IDX.has(SYM);
+  const to = Math.floor((end || Date.now() + 6e4) / 1000);
+  const span = {'1': 4, '5': 12, '15': 30, '30': 60, '1H': 150, '1D': 1500}[res] * 864e2 * (limit && limit < 20 ? .5 : 1);
+  const from = Math.floor(to - span);
+  let rows = null;
+  try {
+    const j = await (await fetch(`https://services.entrade.com.vn/chart-api/v2/ohlcs/${idx ? 'index' : 'stock'}?from=${from}&to=${to}&symbol=${SYM}&resolution=${res}`, {cache: 'no-store'})).json();
+    if (j && Array.isArray(j.t)) rows = j.t.map((t, i) => [t * 1000, +j.o[i], +j.h[i], +j.l[i], +j.c[i], +j.v[i]]);
+  } catch (e) {}
+  if (!rows) {
+    const dd = t => { const d = new Date(t * 1000 + 7 * 36e5); return `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}`; };
+    const suf = VN_KBS[res], j = await (await fetch(`https://kbbuddywts.kbsec.com.vn/iis-server/investment/${idx ? 'index' : 'stocks'}/${SYM}/data_${suf}?sdate=${dd(from)}&edate=${dd(to)}`, {cache: 'no-store'})).json();
+    const k = idx ? 1 : 1000, tp = t => typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(/[zZ+]/.test(String(t).slice(10)) ? t : (String(t).length <= 10 ? t + 'T00:00' : String(t).replace(' ', 'T').replace(/(\d{2}:\d{2}:\d{2}):\d{1,3}$/, '$1')) + '+07:00');
+    rows = (j && j['data_' + suf] || []).map(x => [tp(x.t), x.o / k, x.h / k, x.l / k, x.c / k, +x.v]).filter(r => isFinite(r[0]));
+  }
+  rows = vnAgg(rows.sort((a, b) => a[0] - b[0]), how);
+  if (end) rows = rows.filter(r => r[0] < end);
+  return limit ? rows.slice(-limit) : rows;
+}
 const EXS = {
+  vn: {
+    name: 'Chứng khoán VN', vn: true, poll: 5000,
+    load: vnLoad,
+    favs: VN_FAVS
+  },
   bitget: {
     name: 'Bitget',
     hist: (end, limit) => st.mkt === 'spot'
@@ -426,9 +470,15 @@ const EXS = {
   }
 };
 const EX = () => EXS[st.ex] || EXS.bitget;
+// Lấy nến từ sàn: sàn có hàm riêng thì dùng, không thì đọc theo đường dẫn REST
+async function getRows(end, limit) {
+  const ex = EX();
+  if (ex.load) return ex.load(end, limit);
+  return ex.rows(await (await fetch(ex.hist(end, limit), {cache: 'no-store'})).json());
+}
 const symSets = {spot: null, fut: null}, extraFav = [];
 function favUI() {
-  const list = FAVS.concat(st.mkt === 'fut' ? extraFav : []);
+  const list = EX().favs || FAVS.concat(st.mkt === 'fut' ? extraFav : []);
   $('favs').innerHTML = list.map(([k, t]) => `<button type="button" data-s="${k}" title="${k}">${t}</button>`).join('');
   for (const b of $('favs').children) b.setAttribute('aria-pressed', b.dataset.s === SYM);
   const set = symSets[st.mkt];
@@ -437,6 +487,7 @@ function favUI() {
 async function loadSymbols() {
   const ex = st.ex;
   symSets.spot = symSets.fut = null; favUI();
+  if (EX().vn) return;   // mã chứng khoán VN gõ tự do, không cần tải danh sách
   for (const [k, url, pick] of EX().lists) {
     try {
       const j = await (await fetch(url)).json();
@@ -457,6 +508,7 @@ async function loadSymbols() {
 function pickSym(sym, mkt) {
   sym = String(sym || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!sym) return;
+  if (EX().vn) { if (sym === 'VNI') sym = 'VNINDEX'; SYM = st.sym = sym; st.vpR = null; save(); $('symIn').value = ''; mktUI(); closeLens(); connect(); return; }
   if (!sym.endsWith('USDT')) sym += 'USDT';
   if (mkt) { st.mkt = mkt; $('mkt').value = mkt; }
   const set = symSets[st.mkt];
@@ -468,7 +520,12 @@ function pickSym(sym, mkt) {
   SYM = st.sym = sym; st.vpR = null; save(); $('symIn').value = ''; mktUI(); closeLens(); connect();
 }
 $('exSel').value = st.ex;
-$('exSel').onchange = e => { st.ex = e.target.value; st.vpR = null; save(); mktUI(); closeLens(); connect(); loadSymbols(); };
+$('exSel').onchange = e => {
+  // Mỗi sàn nhớ mã đang xem riêng; sang chứng khoán VN thì mặc định VN-Index
+  (st.symBy ||= {})[st.ex] = SYM; st.ex = e.target.value;
+  SYM = st.sym = st.symBy[st.ex] || (st.ex === 'vn' ? 'VNINDEX' : 'XAUTUSDT');
+  st.vpR = null; save(); mktUI(); closeLens(); connect(); loadSymbols();
+};
 $('symForm').onsubmit = e => { e.preventDefault(); pickSym($('symIn').value); };
 $('symIn').addEventListener('change', e => { const v = e.target.value.toUpperCase(); const set = symSets[st.mkt]; if (set && set.has(v)) pickSym(v); });
 $('favs').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.body.classList.remove('mside'); const ex = extraFav.some(x => x[0] === b.dataset.s); pickSym(b.dataset.s, ex ? 'fut' : undefined); };
@@ -515,7 +572,7 @@ let lensIdx = -1, hoverSpike = null;
 let divY = 0, availH = 1, subBase = .24, ddrag = null, layout = [], hover = -1, vpInfo = {}, sel = null, selMode = false, rangeGeo = null, rdrag = null;
 const fmtS = v => Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3);
 
-const pdec = p => { const a = Math.abs(p); return a >= 100 ? 2 : a >= 1 ? 4 : a >= .01 ? 5 : 8; };
+const pdec = p => { if (st.ex === 'vn') return 2; const a = Math.abs(p); return a >= 100 ? 2 : a >= 1 ? 4 : a >= .01 ? 5 : 8; };
 const fmtP = p => p.toLocaleString('en-US', {minimumFractionDigits: pdec(refP || p), maximumFractionDigits: pdec(refP || p)});
 let refP = 0;
 const fmtV = v => v >= 1000 ? v.toLocaleString('en-US', {maximumFractionDigits:0}) : v.toLocaleString('en-US', {maximumFractionDigits:3});
@@ -707,8 +764,8 @@ function calcInd() {
 
 async function loadHistory(g) {
   try {
-    const j = await (await fetch(EX().hist())).json(), rows = EX().rows(j);
-    if (g === gen && rows.length) { upsert(rows.slice().sort((a, b) => a[0] - b[0])); applyView(); if (bars.length < st.cnt) loadOlder(); }
+    const rows = await getRows();
+    if (g === gen && rows.length) { lastMsg = lastPriceTs = Date.now(); upsert(rows.slice().sort((a, b) => a[0] - b[0])); applyView(); if (bars.length < st.cnt) loadOlder(); }
   } catch (e) { /* trình duyệt chặn thì dùng ảnh chụp từ websocket */ }
 }
 
@@ -721,7 +778,20 @@ function connect(keep) {
   $('err').style.display = 'none';
   if (!keep) status(`Đang kết nối ${EX().name}…`, '#999');
   loadHistory(g);
-  const ex = EX(), sock = ws = new WebSocket(ex.ws());
+  const ex = EX();
+  if (ex.poll) {
+    // Không có luồng trực tiếp: hỏi lại sàn mỗi vài giây
+    ws = {readyState: 1, close() {}};
+    pingT = setInterval(async () => {
+      if (g !== gen) return;
+      try { const rows = await getRows(0, 5); if (g === gen && rows.length) { lastMsg = lastPriceTs = Date.now(); upsert(rows, 1); } } catch (e) {}
+    }, ex.poll);
+    setTimeout(() => {
+      if (g === gen && !bars.length) { $('errmsg').textContent = `Không nhận được dữ liệu mã ${SYM}. Kiểm tra lại mã (ví dụ FPT, VNINDEX) hoặc mạng rồi thử lại.`; $('err').style.display = 'grid'; }
+    }, 12000);
+    return;
+  }
+  const sock = ws = new WebSocket(ex.ws());
   sock.onopen = () => { pingT = ex.open(sock); };
   sock.onmessage = e => {
     if (g !== gen || e.data === 'pong') return;
@@ -818,12 +888,11 @@ setInterval(() => {
 async function loadOlder() {
   if (loadingOld || noOlder || !bars.length || demoT) return;
   loadingOld = true; const g = gen, end = bars[0].t - 1;
-  const url = EX().hist(end);
   status('Đang tải thêm nến cũ…', 'var(--acc)');
   try {
-    const j = await (await fetch(url)).json();
+    const got = await getRows(end);
     if (g === gen) {
-      const rows = EX().rows(j).filter(r => +r[0] < bars[0].t).sort((a, b) => a[0] - b[0]);
+      const rows = got.filter(r => +r[0] < bars[0].t).sort((a, b) => a[0] - b[0]);
       if (!rows.length) noOlder = true; else { upsert(rows); if (bars.length < st.cnt + Math.max(0, offset)) setTimeout(loadOlder, 300); }
     }
   } catch (e) { noOlder = true; }
@@ -1708,6 +1777,12 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 setInterval(() => {
   if (!ws || demoT || ws.readyState !== 1 || !lastMsg) return;
   const ago = Math.round((Date.now() - (lastPriceTs || lastMsg)) / 1000);
+  if (EX().vn) {
+    // Giờ giao dịch: thứ 2 – thứ 6, 9:00 – 15:00 giờ Việt Nam
+    const d = new Date(Date.now() + 7 * 36e5), wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), open = wd >= 1 && wd <= 5 && m >= 540 && m < 900;
+    status(open ? `Trực tiếp · cập nhật mỗi 5 giây · ${ago < 6 ? 'vừa xong' : ago + ' giây trước'}` : 'Ngoài giờ giao dịch · giá đóng cửa gần nhất', open ? (ago < 20 ? 'var(--up)' : 'var(--acc)') : '#999');
+    return;
+  }
   status(`Trực tiếp · ${st.mkt === 'spot' ? 'Spot' : 'Hợp đồng'} · cập nhật ${ago < 2 ? 'vừa xong' : ago + ' giây trước'}`, ago < 20 ? 'var(--up)' : 'var(--acc)');
 }, 1000);
 // Vẽ lại mỗi giây để đồng hồ đếm ngược chạy
@@ -1717,7 +1792,7 @@ async function resync() {
   if (syncing || demoT || !bars.length || location.hash === '#demo') return;
   syncing = true; const g = gen;
   try {
-    const j = await (await fetch(EX().hist(0, 5), {cache: 'no-store'})).json(), rows = EX().rows(j);
+    const rows = await getRows(0, 5);
     if (g === gen && rows.length) { upsert(rows.slice().sort((a, b) => a[0] - b[0]), 1); lastPriceTs = Date.now(); }
   } catch (e) {}
   syncing = false;
