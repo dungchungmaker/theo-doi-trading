@@ -577,11 +577,19 @@ async function getRows(end, limit) {
     try {
       const r = await fetch(ex.hist(end, limit), {cache: 'no-store'});
       const rows = ex.rows(await r.json());
-      if (rows.length || !ex.hosts || k + 1 >= tries) return rows;
-    } catch (e) { if (!ex.hosts || k + 1 >= tries) throw e; }
+      if (rows.length || !ex.hosts) return rows;
+    } catch (e) { if (!ex.hosts) throw e; }
+    if (k + 1 >= tries) return ex === EXS.binance ? binViaBitget(end, limit) : [];
     binHost++;
   }
 }
+// Mạng chặn hết địa chỉ REST của Binance (thường gặp trên điện thoại): lấy nến cũ cùng mã từ Bitget, giá trực tiếp vẫn từ Binance
+async function binViaBitget(end, limit) {
+  const rows = EXS.bitget.rows(await (await fetch(EXS.bitget.hist(end, limit), {cache: 'no-store'})).json());
+  if (rows.length) binNote = true;
+  return rows;
+}
+let binNote = false;
 let binHost = 0;
 const symSets = {spot: null, fut: null}, extraFav = [];
 function favUI() {
@@ -2074,7 +2082,7 @@ setInterval(() => {
     return;
   }
   if (!histOk && bars.length < 30) { status(`Trực tiếp · chưa tải được nến cũ từ ${EX().name}, đang thử lại…`, 'var(--acc)'); return; }
-  status(`Trực tiếp · ${st.mkt === 'spot' ? 'Spot' : 'Hợp đồng'} · cập nhật ${ago < 2 ? 'vừa xong' : ago + ' giây trước'}`, ago < 20 ? 'var(--up)' : 'var(--acc)');
+  status(`Trực tiếp · ${st.mkt === 'spot' ? 'Spot' : 'Hợp đồng'}${binNote && st.ex === 'binance' ? ' · nến cũ từ Bitget (mạng chặn Binance)' : ''} · cập nhật ${ago < 2 ? 'vừa xong' : ago + ' giây trước'}`, ago < 20 ? 'var(--up)' : 'var(--acc)');
 }, 1000);
 // Vẽ lại mỗi giây để đồng hồ đếm ngược chạy
 setInterval(() => { if (bars.length) schedule(); }, 1000);
