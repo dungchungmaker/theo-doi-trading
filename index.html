@@ -366,7 +366,7 @@ SYNC.ready.then(() => {
 // Đặt đường dẫn về web chính ở đây, ví dụ 'index.html'. Để trống thì ẩn nút.
 const HOME_URL = '';
 let SYM = 'XAUTUSDT';
-const base = () => st.ex === 'vn' ? (vnDer() ? 'HĐ' : 'CP') : st.ex === 'intl' ? 'KL' : SYM.replace(/USDT$/, '');
+const base = () => st.ex === 'vn' ? (vnDer() ? 'HĐ' : 'CP') : st.ex === 'intl' ? (tdNoVol ? 'biên độ' : 'KL') : SYM.replace(/USDT$/, '');
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap'), tip = $('tip');
 const TFS = [
@@ -383,7 +383,7 @@ st.ind = Object.assign({sr: true, ema20:true, ema50:false, bb:false, vwap:false,
 for (const id of ['mkt','cnt','wmode','k','vpMode','vpRows','vpVA']) $(id).value = String(st[id]);
 const tfOf = () => TFS.find(t => t[0] === st.tf) || TFS[0];
 $('tfs').innerHTML = TFS.map(t => `<button type="button" data-tf="${t[0]}" title="${t[1]}">${t[0]}</button>`).join('');
-function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn' && st.ex !== 'intl'; $('mktTag').title = st.ex === 'intl' ? 'Bấm để nhập/đổi mã API Twelve Data' : ''; $('mktTag').textContent = st.ex === 'intl' ? 'Quốc tế · ' + (INTL_NAMES[SYM] || SYM) + (tdNote ? ' · qua ' + tdNote : '') + (st.tdKey ? '' : ' · bấm để nhập mã API') : st.ex === 'vn' ? (vnDer() ? 'Phái sinh · điểm' : VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX/UPCoM' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
+function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn' && st.ex !== 'intl'; $('mktTag').title = st.ex === 'intl' ? 'Bấm để nhập/đổi mã API Twelve Data' : ''; $('mktTag').textContent = st.ex === 'intl' ? 'Quốc tế · ' + (INTL_NAMES[SYM] || SYM) + (tdNote ? ' · qua ' + tdNote : '') + (tdNoVol ? ' · không có KL, độ rộng nến theo biên độ giá' : '') + (st.tdKey ? '' : ' · bấm để nhập mã API') : st.ex === 'vn' ? (vnDer() ? 'Phái sinh · điểm' : VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX/UPCoM' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
 // Chọn mã: danh sách tải từ sàn, kèm các mã hay dùng
 const FAVS = [['XAUTUSDT', 'Vàng XAUT'], ['PAXGUSDT', 'Vàng PAXG'], ['BTCUSDT', 'BTC'], ['ETHUSDT', 'ETH'], ['SOLUSDT', 'SOL'], ['BNBUSDT', 'BNB'], ['XRPUSDT', 'XRP'], ['DOGEUSDT', 'DOGE']];
 // Nguồn dữ liệu: Bitget hoặc Binance (API công khai, chạy thẳng trong trình duyệt)
@@ -478,12 +478,17 @@ const TD_MAP = {
   SSEC: [['000001', ''], ['SSEC', ''], ['ASHR', 'quỹ ASHR (Trung Quốc)']], KOSPI: [['KS11', ''], ['KOSPI', ''], ['EWY', 'quỹ EWY (Hàn Quốc)']],
   US10Y: [['US10Y', ''], ['TNX', ''], ['IEF', 'quỹ IEF (giá trái phiếu 7–10 năm, ngược chiều lợi suất)']],
   US02Y: [['US2Y', ''], ['US02Y', ''], ['SHY', 'quỹ SHY (giá trái phiếu 1–3 năm, ngược chiều lợi suất)']],
-  DXY: [['DXY', ''], ['UUP', 'quỹ UUP']], USDVND: [['USD/VND', '']]
+  DXY: [['DXY', ''], ['UUP', 'quỹ UUP']],
+  XPTUSD: [['XPT/USD', ''], ['PPLT', 'quỹ PPLT']], XPDUSD: [['XPD/USD', ''], ['PALL', 'quỹ PALL']],
+  NICKEL: [['XNI/USD', ''], ['NI1', ''], ['NICKEL', '']], ALUMINUM: [['XAL/USD', ''], ['ALI1', ''], ['AA', 'cổ phiếu Alcoa (nhôm)']],
+  ZINC: [['XZN/USD', ''], ['ZINC', '']], LITHIUM: [['LIT', 'quỹ LIT (lithium)']], URANIUM: [['URA', 'quỹ URA (uranium)']],
+  COFFEE: [['KC1', ''], ['COFFEE', '']], CORN: [['CORN', 'quỹ CORN']], WHEAT: [['WEAT', 'quỹ WEAT']], SOYBEAN: [['SOYB', 'quỹ SOYB']], SUGAR: [['CANE', 'quỹ CANE']],
+  STEEL: [['SLX', 'quỹ SLX (thép)']], USDVND: [['USD/VND', '']]
 };
-const INTL_NAMES = {XAUUSD: 'Vàng XAU/USD', XAGUSD: 'Bạc XAG/USD', COPPER: 'Đồng', WTI: 'Dầu WTI', BRENT: 'Dầu Brent', NATGAS: 'Khí tự nhiên', SPX: 'S&P 500', NDX: 'Nasdaq 100', DJI: 'Dow Jones', N225: 'Nikkei 225', HSI: 'Hang Seng', SSEC: 'Thượng Hải', KOSPI: 'KOSPI', US10Y: 'TP Mỹ 10 năm', US02Y: 'TP Mỹ 2 năm', DXY: 'Chỉ số USD', USDVND: 'USD/VND'};
+const INTL_NAMES = {XPTUSD: 'Bạch kim', XPDUSD: 'Palladium', NICKEL: 'Niken', ALUMINUM: 'Nhôm', ZINC: 'Kẽm', LITHIUM: 'Lithium', URANIUM: 'Uranium', COFFEE: 'Cà phê', CORN: 'Ngô', WHEAT: 'Lúa mì', SOYBEAN: 'Đậu tương', SUGAR: 'Đường', STEEL: 'Thép thế giới', XAUUSD: 'Vàng XAU/USD', XAGUSD: 'Bạc XAG/USD', COPPER: 'Đồng', WTI: 'Dầu WTI', BRENT: 'Dầu Brent', NATGAS: 'Khí tự nhiên', SPX: 'S&P 500', NDX: 'Nasdaq 100', DJI: 'Dow Jones', N225: 'Nikkei 225', HSI: 'Hang Seng', SSEC: 'Thượng Hải', KOSPI: 'KOSPI', US10Y: 'TP Mỹ 10 năm', US02Y: 'TP Mỹ 2 năm', DXY: 'Chỉ số USD', USDVND: 'USD/VND'};
 const INTL_FAVS = [['XAUUSD', 'Vàng XAU'], ['XAGUSD', 'Bạc XAG'], ['COPPER', 'Đồng'], ['WTI', 'Dầu WTI'], ['SPX', 'S&P 500'], ['NDX', 'Nasdaq'], ['N225', 'Nikkei'], ['US10Y', 'TP Mỹ 10 năm'], ['DXY', 'USD'], ['EURUSD', 'EUR/USD'], ['USDJPY', 'USD/JPY'], ['AAPL', 'Apple'], ['NVDA', 'Nvidia'], ['TSLA', 'Tesla']];
 const TD_RES = {'1m': ['1min', 0], '3m': ['1min', 3], '5m': ['5min', 0], '15m': ['15min', 0], '30m': ['30min', 0], '1H': ['1h', 0], '4H': ['4h', 0], '12H': ['4h', 720], '1D': ['1day', 0], '1W': ['1week', 0]};
-const tdAlt = (st.tdAlt && typeof st.tdAlt === 'object') ? st.tdAlt : (st.tdAlt = {}); let tdNote = '', tdWait = 0;
+const tdAlt = (st.tdAlt && typeof st.tdAlt === 'object') ? st.tdAlt : (st.tdAlt = {}); let tdNote = '', tdWait = 0, tdNoVol = false;
 const tdCands = s => TD_MAP[s] || (/^[A-Z]{6}$/.test(s) ? [[s.slice(0, 3) + '/' + s.slice(3), ''], [s, '']] : [[s, '']]);
 function tdAskKey(force) {
   if (st.tdKey && !force) return st.tdKey;
@@ -503,7 +508,9 @@ async function tdLoad(end, limit) {
     const j = await (await fetch(u, {cache: 'no-store'})).json();
     if (j.status === 'error') { if (j.code === 429) { tdWait = Date.now() + 65e3; throw Object.assign(new Error('Hết lượt gọi trong phút (gói miễn phí 8 lượt/phút, 800 lượt/ngày), thử lại sau ít phút'), {stop: 1}); } if (j.code === 401) throw Object.assign(new Error('Mã API Twelve Data không đúng, bấm nhãn "Quốc tế" để dán lại'), {stop: 1}); return null; }
     const v = j.values || [];
-    return v.length ? v.map(x => [Date.parse(x.datetime.length <= 10 ? x.datetime + 'T00:00:00Z' : x.datetime.replace(' ', 'T') + 'Z'), +x.open, +x.high, +x.low, +x.close, x.volume != null && +x.volume > 0 ? +x.volume : 1]) : (end ? [] : null);
+    // Vàng, bạc, ngoại tệ giao ngay không có khối lượng: dùng biên độ nến (cao − thấp) thay cho khối lượng để nến vẫn to nhỏ theo mức sôi động
+    const noVol = !v.some(x => +x.volume > 0); if (!end) tdNoVol = noVol;
+    return v.length ? v.map(x => [Date.parse(x.datetime.length <= 10 ? x.datetime + 'T00:00:00Z' : x.datetime.replace(' ', 'T') + 'Z'), +x.open, +x.high, +x.low, +x.close, noVol ? Math.max(+x.high - +x.low, 1e-9) : Math.max(+x.volume || 0, 1e-9)]) : (end ? [] : null);
   };
   let rows = null;
   try {
@@ -729,6 +736,19 @@ const ALIAS = [
   ['vang|gold|xau|xauusd|vang the gioi|vang quoc te', 'intl', 'XAUUSD', '', 'Vàng XAU/USD (giá giao ngay)'],
   ['bac|silver|xag|xagusd|bac the gioi', 'intl', 'XAGUSD', '', 'Bạc XAG/USD (giá giao ngay)'],
   ['dau brent|brent', 'intl', 'BRENT', '', 'Dầu Brent'],
+  ['niken|nickel|kim loai', 'intl', 'NICKEL', '', 'Niken (nickel)'],
+  ['bach kim|platinum|xpt|kim loai quy', 'intl', 'XPTUSD', '', 'Bạch kim XPT/USD'],
+  ['palladium|paladi|xpd|kim loai quy', 'intl', 'XPDUSD', '', 'Palladium XPD/USD'],
+  ['nhom|aluminum|aluminium|kim loai', 'intl', 'ALUMINUM', '', 'Nhôm (aluminium)'],
+  ['kem|zinc|kim loai', 'intl', 'ZINC', '', 'Kẽm (zinc)'],
+  ['lithium|liti|pin', 'intl', 'LITHIUM', '', 'Lithium (quỹ LIT)'],
+  ['uranium|urani|hat nhan', 'intl', 'URANIUM', '', 'Uranium (quỹ URA)'],
+  ['thep the gioi|quang sat|iron ore', 'intl', 'STEEL', '', 'Thép & quặng sắt thế giới (quỹ SLX)'],
+  ['ca phe|coffee|nong san', 'intl', 'COFFEE', '', 'Cà phê'],
+  ['ngo|bap|corn|nong san', 'intl', 'CORN', '', 'Ngô (quỹ CORN)'],
+  ['lua mi|wheat|nong san', 'intl', 'WHEAT', '', 'Lúa mì (quỹ WEAT)'],
+  ['dau tuong|dau nanh|soybean|nong san', 'intl', 'SOYBEAN', '', 'Đậu tương (quỹ SOYB)'],
+  ['duong|sugar|nong san', 'intl', 'SUGAR', '', 'Đường (quỹ CANE)'],
   ['euro|eur|eurusd', 'intl', 'EURUSD', '', 'Tỷ giá EUR/USD'],
   ['yen|usdjpy|yen nhat', 'intl', 'USDJPY', '', 'Tỷ giá USD/JPY'],
   ['apple|aapl|co phieu my', 'intl', 'AAPL', '', 'Apple (Mỹ)'],
@@ -753,6 +773,12 @@ const ALIAS = [
   ['kospi|han quoc', 'intl', 'KOSPI', '', 'KOSPI (Hàn Quốc)'],
 ].map(([k, ex, sym, mkt, label]) => ({keys: k.split('|').map(noDau), ex, sym, mkt, label}));
 const EXNAME = {bitget: 'Bitget', binance: 'Binance', vn: 'CK Việt Nam', intl: 'Quốc tế'};
+function near1(a, b) {   // khác nhau tối đa 1 chữ (thêm, bớt hoặc đổi)
+  if (a === b) return true;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
 function suggest(q) {
   const n = noDau(q), u = String(q || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!n) return [];
@@ -768,6 +794,8 @@ function suggest(q) {
       else if (n.length >= 4 && n.includes(k) && k.length >= 3) s = Math.max(s, 50);
     }
     if (noDau(a.label).includes(n)) s = Math.max(s, 70);
+    // Gõ sai/ thiếu một chữ (niken ↔ nikkei, vinamil…) vẫn gợi ý
+    if (!s && n.length >= 4) for (const k of a.keys) for (const w of [k, ...k.split(' ')]) if (w.length >= 4 && Math.abs(w.length - n.length) <= 1 && near1(w, n)) { s = 35; break; }
     if (s) add(a, s + (a.ex === st.ex ? 5 : 0) + (a.ex ? 0 : -20));
   }
   // Mã gõ trực tiếp: tìm trong danh sách của sàn đang chọn
