@@ -488,9 +488,14 @@ const TD_MAP = {
   IRONORE: [['TIO1', ''], ['VALE', 'cổ phiếu Vale (quặng sắt lớn nhất)']], RIO: [['RIO', '']], BHP: [['BHP', '']],
   FERT: [['NTR', 'cổ phiếu Nutrien (phân bón lớn nhất)']], MOS: [['MOS', '']], CF: [['CF', '']],
   COAL: [['BTU', 'cổ phiếu Peabody (than)']], AGRI: [['DBA', 'quỹ DBA (rổ nông sản)']], COMMOD: [['DBC', 'quỹ DBC (rổ hàng hóa)']],
-  GOLDMINER: [['GDX', 'quỹ GDX']], LIVESTOCK: [['HE1', ''], ['LE1', ''], ['COW', '']], USDVND: [['USD/VND', '']]
+  GOLDMINER: [['GDX', 'quỹ GDX']],
+  LEAD: [['XPB/USD', ''], ['PB1', ''], ['LEAD', '']], TIN: [['XSN/USD', ''], ['SN1', ''], ['TIN', '']],
+  COBALT: [['XCO/USD', ''], ['COBALT', '']], MANGANESE: [['MN1', ''], ['MANGANESE', ''], ['PICK', 'quỹ PICK (cổ phiếu mỏ kim loại)']],
+  TUNGSTEN: [['W1', ''], ['TUNGSTEN', ''], ['REMX', 'quỹ REMX (đất hiếm & kim loại chiến lược, có volfram)']],
+  RAREEARTH: [['REMX', 'quỹ REMX (đất hiếm & kim loại chiến lược)']], MP: [['MP', '']],
+  METALMINER: [['PICK', 'quỹ PICK (cổ phiếu mỏ kim loại toàn cầu)']], COPPERMINER: [['COPX', 'quỹ COPX']], LIVESTOCK: [['HE1', ''], ['LE1', ''], ['COW', '']], USDVND: [['USD/VND', '']]
 };
-const INTL_NAMES = {RICE: 'Gạo', COTTON: 'Bông', COCOA: 'Ca cao', IRONORE: 'Quặng sắt', RIO: 'Rio Tinto', BHP: 'BHP', FERT: 'Phân bón', MOS: 'Mosaic', CF: 'CF Industries', COAL: 'Than', AGRI: 'Rổ nông sản', COMMOD: 'Rổ hàng hóa', GOLDMINER: 'Cổ phiếu mỏ vàng', LIVESTOCK: 'Gia súc', XPTUSD: 'Bạch kim', XPDUSD: 'Palladium', NICKEL: 'Niken', ALUMINUM: 'Nhôm', ZINC: 'Kẽm', LITHIUM: 'Lithium', URANIUM: 'Uranium', COFFEE: 'Cà phê', CORN: 'Ngô', WHEAT: 'Lúa mì', SOYBEAN: 'Đậu tương', SUGAR: 'Đường', STEEL: 'Thép thế giới', XAUUSD: 'Vàng XAU/USD', XAGUSD: 'Bạc XAG/USD', COPPER: 'Đồng', WTI: 'Dầu WTI', BRENT: 'Dầu Brent', NATGAS: 'Khí tự nhiên', SPX: 'S&P 500', NDX: 'Nasdaq 100', DJI: 'Dow Jones', N225: 'Nikkei 225', HSI: 'Hang Seng', SSEC: 'Thượng Hải', KOSPI: 'KOSPI', US10Y: 'TP Mỹ 10 năm', US02Y: 'TP Mỹ 2 năm', DXY: 'Chỉ số USD', USDVND: 'USD/VND'};
+const INTL_NAMES = {LEAD: 'Chì', TIN: 'Thiếc', COBALT: 'Coban', MANGANESE: 'Mangan', TUNGSTEN: 'Volfram', RAREEARTH: 'Đất hiếm', MP: 'MP Materials', METALMINER: 'Cổ phiếu mỏ kim loại', COPPERMINER: 'Cổ phiếu mỏ đồng', RICE: 'Gạo', COTTON: 'Bông', COCOA: 'Ca cao', IRONORE: 'Quặng sắt', RIO: 'Rio Tinto', BHP: 'BHP', FERT: 'Phân bón', MOS: 'Mosaic', CF: 'CF Industries', COAL: 'Than', AGRI: 'Rổ nông sản', COMMOD: 'Rổ hàng hóa', GOLDMINER: 'Cổ phiếu mỏ vàng', LIVESTOCK: 'Gia súc', XPTUSD: 'Bạch kim', XPDUSD: 'Palladium', NICKEL: 'Niken', ALUMINUM: 'Nhôm', ZINC: 'Kẽm', LITHIUM: 'Lithium', URANIUM: 'Uranium', COFFEE: 'Cà phê', CORN: 'Ngô', WHEAT: 'Lúa mì', SOYBEAN: 'Đậu tương', SUGAR: 'Đường', STEEL: 'Thép thế giới', XAUUSD: 'Vàng XAU/USD', XAGUSD: 'Bạc XAG/USD', COPPER: 'Đồng', WTI: 'Dầu WTI', BRENT: 'Dầu Brent', NATGAS: 'Khí tự nhiên', SPX: 'S&P 500', NDX: 'Nasdaq 100', DJI: 'Dow Jones', N225: 'Nikkei 225', HSI: 'Hang Seng', SSEC: 'Thượng Hải', KOSPI: 'KOSPI', US10Y: 'TP Mỹ 10 năm', US02Y: 'TP Mỹ 2 năm', DXY: 'Chỉ số USD', USDVND: 'USD/VND'};
 const INTL_FAVS = [['XAUUSD', 'Vàng XAU'], ['XAGUSD', 'Bạc XAG'], ['COPPER', 'Đồng'], ['WTI', 'Dầu WTI'], ['SPX', 'S&P 500'], ['NDX', 'Nasdaq'], ['N225', 'Nikkei'], ['US10Y', 'TP Mỹ 10 năm'], ['DXY', 'USD'], ['EURUSD', 'EUR/USD'], ['USDJPY', 'USD/JPY'], ['AAPL', 'Apple'], ['NVDA', 'Nvidia'], ['TSLA', 'Tesla']];
 const TD_RES = {'1m': ['1min', 0], '3m': ['1min', 3], '5m': ['5min', 0], '15m': ['15min', 0], '30m': ['30min', 0], '1H': ['1h', 0], '4H': ['4h', 0], '12H': ['4h', 720], '1D': ['1day', 0], '1W': ['1week', 0]};
 const tdAlt = (st.tdAlt && typeof st.tdAlt === 'object') ? st.tdAlt : (st.tdAlt = {}); let tdNote = '', tdWait = 0, tdNoVol = false;
@@ -775,6 +780,18 @@ const ALIAS = [
   ['phan bon|phan dam|ure|fertilizer', 'intl', 'CF', '', 'CF Industries (phân đạm)'],
   ['than|than da|coal', 'intl', 'COAL', '', 'Than thế giới (Peabody)'],
   ['mo vang|co phieu vang|gold miner', 'intl', 'GOLDMINER', '', 'Cổ phiếu mỏ vàng (quỹ GDX)'],
+  ['chi|lead|pb|kim loai|quang', 'intl', 'LEAD', '', 'Chì (lead)'],
+  ['thiec|tin|sn|kim loai|quang', 'intl', 'TIN', '', 'Thiếc (tin)'],
+  ['coban|cobalt|kim loai|pin', 'intl', 'COBALT', '', 'Coban (cobalt)'],
+  ['mangan|manganese|mn|kim loai|quang', 'intl', 'MANGANESE', '', 'Mangan (manganese)'],
+  ['volfram|vonfram|tungsten|wolfram|kim loai|quang', 'intl', 'TUNGSTEN', '', 'Volfram (tungsten)'],
+  ['dat hiem|rare earth|kim loai chien luoc|quang', 'intl', 'RAREEARTH', '', 'Đất hiếm (quỹ REMX)'],
+  ['dat hiem|mp materials|rare earth', 'intl', 'MP', '', 'MP Materials (đất hiếm Mỹ)'],
+  ['quang|khai khoang|mo kim loai|khoang san the gioi', 'intl', 'METALMINER', '', 'Cổ phiếu mỏ kim loại thế giới (quỹ PICK)'],
+  ['mo dong|quang dong|khai khoang', 'intl', 'COPPERMINER', '', 'Cổ phiếu mỏ đồng (quỹ COPX)'],
+  ['volfram|vonfram|tungsten|masan high tech|nui phao|quang|khoang san', 'vn', 'MSR', '', 'Masan High-Tech Materials (volfram Núi Pháo)'],
+  ['khoang san|vimico|dong|thiec|kem|quang', 'vn', 'KSV', '', 'TKV Khoáng sản (Vimico: đồng, kẽm, thiếc, vàng)'],
+  ['titan|khoang san binh dinh|quang', 'vn', 'BMC', '', 'Khoáng sản Bình Định (titan)'],
   ['euro|eur|eurusd', 'intl', 'EURUSD', '', 'Tỷ giá EUR/USD'],
   ['yen|usdjpy|yen nhat', 'intl', 'USDJPY', '', 'Tỷ giá USD/JPY'],
   ['apple|aapl|co phieu my', 'intl', 'AAPL', '', 'Apple (Mỹ)'],
