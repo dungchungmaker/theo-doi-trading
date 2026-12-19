@@ -812,6 +812,35 @@ const ALIAS = [
   ['thuong hai|trung quoc|shanghai', 'intl', 'SSEC', '', 'Shanghai Composite (Trung Quốc)'],
   ['kospi|han quoc', 'intl', 'KOSPI', '', 'KOSPI (Hàn Quốc)'],
 ].map(([k, ex, sym, mkt, label]) => ({keys: k.split('|').map(noDau), ex, sym, mkt, label}));
+// Mã đang hiện mờ (gói miễn phí chưa có): mỗi tuần tự hỏi lại Twelve Data, mã nào đã có số liệu thì tự chuyển sang hiện đậm và xem được
+const TD_PROBE = {RICE: ['ZR1', 'RR1', 'RICE'], COFFEE: ['KC1', 'COFFEE'], COTTON: ['CT1', 'COTTON'], COCOA: ['CC1', 'COCOA'], LEAD: ['XPB/USD', 'PB1', 'LEAD'],
+  TIN: ['XSN/USD', 'SN1', 'TIN'], COBALT: ['COBALT'], MANGANESE: ['MN1', 'MANGANESE'], LIVESTOCK: ['HE1', 'LE1']};
+function tdApplyExtra() {
+  const ex = st.tdExtra && typeof st.tdExtra === 'object' ? st.tdExtra : {};
+  for (const [k, td] of Object.entries(ex)) {
+    TD_MAP[k] = [[td, '']];
+    for (const a of ALIAS) if (a.sym === k && !a.ex) { a.ex = 'intl'; a.label = a.label.replace(/ · gói miễn phí không có$/, ''); }
+  }
+}
+tdApplyExtra();
+async function tdProbe() {
+  if (!st.tdKey || Date.now() - (st.tdProbeT || 0) < 7 * 864e5) return;
+  st.tdProbeT = Date.now(); save();
+  const found = Object.assign({}, st.tdExtra || {});
+  for (const [k, list] of Object.entries(TD_PROBE)) {
+    if (found[k]) continue;
+    for (const td of list) {
+      await new Promise(r => setTimeout(r, 12000));   // gói miễn phí: tối đa 8 lượt/phút, chừa lượt cho biểu đồ
+      try {
+        const j = await fetchJ(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(td)}&interval=1day&outputsize=1&apikey=${encodeURIComponent(st.tdKey)}`);
+        if (j && j.status === 'ok' && (j.values || []).length && !/digital|crypto/i.test((j.meta && j.meta.type) || '')) { found[k] = td; break; }
+        if (j && j.code === 429) { st.tdProbeT = Date.now() - 6 * 864e5; save(); return; }   // hết lượt: để mai thử lại
+      } catch (e) {}
+    }
+  }
+  if (JSON.stringify(found) !== JSON.stringify(st.tdExtra || {})) { st.tdExtra = found; save(); tdApplyExtra(); }
+}
+setTimeout(tdProbe, 90000);
 const EXNAME = {bitget: 'Bitget', binance: 'Binance', vn: 'CK Việt Nam', intl: 'Quốc tế'};
 function near1(a, b) {   // khác nhau tối đa 1 chữ (thêm, bớt hoặc đổi)
   if (a === b) return true;
