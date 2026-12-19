@@ -390,9 +390,9 @@ const FAVS = [['XAUTUSDT', 'Vàng XAUT'], ['PAXGUSDT', 'Vàng PAXG'], ['BTCUSDT'
 // Chứng khoán Việt Nam: nến lấy theo chu kỳ vài giây từ API biểu đồ công khai (DNSE/Entrade), dự phòng KB Securities
 const VN_IDX = new Set(['VNINDEX', 'VN30', 'HNXINDEX', 'HNX30', 'UPCOMINDEX', 'VN100']);
 // Danh sách gợi ý khi gõ / bấm ô tìm mã (mã khác vẫn gõ tay được)
-const VN_LIST = 'VNINDEX VN30 HNXINDEX HNX30 UPCOMINDEX VN100 ACB BCM BID BVH CTG FPT GAS GVR HDB HPG LPB MBB MSN MWG PLX SAB SHB SSB SSI STB TCB TPB VCB VHM VIB VIC VJC VNM VPB VRE DGC DIG DXG EIB FRT GEX HCM HSG KBC KDH NLG NVL PDR PNJ POW REE SBT VCI VHC VND VGC DPM DCM KDC BSR OIL PVS PVD SHS IDC CEO HUT MBS VCS PLC TNG ICG DBC NKG HAG HNG ACV VEA QNS MCH VGI FOX VTP CTR CMG ELC DGW PVT GMD HAH VSC DHC PHR DPR CSV LAS BAF ANV IDI ASM TCH HDG HHV CII FCN LCG VCG C4G KSB PC1 GEG NT2 QTP BWE TDM SIP SZC PVP ABB BVB KLB VAB MSR DDV LTG VSF SNZ PGB SBS TVN VNZ G36 HPP MML VN30F1M VN30F2M VN30F1Q VN30F2Q VN100F1M NAB OCB MSB VIX ORS FTS BSI CTS AGR TVS EVF VPI KHG HDC DXS CRE SCR TDC HQC ITA NTL LDG DRH AAA APH BMP NTP DHG IMP DBD TRA VNS HVN SCS VTO VOS MSH TCM STK GIL VGT DRC CSM SMC TLH HT1 BCC'.split(' ');
+let VN_LIST = 'VNINDEX VN30 HNXINDEX HNX30 UPCOMINDEX VN100 ACB BCM BID BVH CTG FPT GAS GVR HDB HPG LPB MBB MSN MWG PLX SAB SHB SSB SSI STB TCB TPB VCB VHM VIB VIC VJC VNM VPB VRE DGC DIG DXG EIB FRT GEX HCM HSG KBC KDH NLG NVL PDR PNJ POW REE SBT VCI VHC VND VGC DPM DCM KDC BSR OIL PVS PVD SHS IDC CEO HUT MBS VCS PLC TNG ICG DBC NKG HAG HNG ACV VEA QNS MCH VGI FOX VTP CTR CMG ELC DGW PVT GMD HAH VSC DHC PHR DPR CSV LAS BAF ANV IDI ASM TCH HDG HHV CII FCN LCG VCG C4G KSB PC1 GEG NT2 QTP BWE TDM SIP SZC PVP ABB BVB KLB VAB MSR DDV LTG VSF SNZ PGB SBS TVN VNZ G36 HPP MML VN30F1M VN30F2M VN30F1Q VN30F2Q VN100F1M NAB OCB MSB VIX ORS FTS BSI CTS AGR TVS EVF VPI KHG HDC DXS CRE SCR TDC HQC ITA NTL LDG DRH AAA APH BMP NTP DHG IMP DBD TRA VNS HVN SCS VTO VOS MSH TCM STK GIL VGT DRC CSM SMC TLH HT1 BCC'.split(' ');
 // Phái sinh: hợp đồng tương lai VN30 (tháng này, tháng sau, quý), VN100 và trái phiếu chính phủ
-const vnDer = () => /^(VN30F|VN100F|GB05F|GB10F|41I|41B)/.test(SYM);
+const vnDer = () => /^(VN30F|VN100F|GB05F|GB10F|4[12][A-Z0-9]{2}[0-9A-Z][1-9A-C]\d{3}$)/.test(SYM);
 const VN_FAVS = [['VNINDEX', 'VN-Index'], ['VN30', 'VN30'], ['HNXINDEX', 'HNX-Index'], ['UPCOMINDEX', 'UPCoM-Index'], ['VN30F1M', 'Phái sinh VN30F1M'], ['VN30F2M', 'Phái sinh VN30F2M'], ['FPT', 'FPT'], ['ICG', 'ICG'], ['DBC', 'DBC'], ['HPG', 'HPG'], ['VCB', 'VCB'], ['MWG', 'MWG'], ['SSI', 'SSI'], ['VNM', 'VNM']];
 // Khung nào sàn không có sẵn thì gộp từ khung nhỏ hơn: [độ phân giải lấy về, số phút gộp hoặc 'W' tuần]
 const VN_RES = {'1m': ['1', 0], '3m': ['1', 3], '5m': ['5', 0], '15m': ['15', 0], '30m': ['30', 0], '1H': ['1H', 0], '4H': ['1H', 240], '12H': ['1H', 720], '1D': ['1D', 0], '1W': ['1D', 'W']};
@@ -411,6 +411,24 @@ function vnAgg(rows, how) {
   return [...out.values()];
 }
 let vnSrc = 0;
+const vnDerAlt = {};
+// Đổi mã phái sinh quen (VN30F1M, VN30F2Q, VN30F2606…) sang mã mới: 41 + tài sản + năm + tháng + 000
+function vnKrx(sym) {
+  const m = /^(VN30|VN100|GB05|GB10)F(\d[MQ]|\d{4})$/.exec(sym); if (!m) return null;
+  const und = {VN30: 'I1', VN100: 'I2', GB05: 'B5', GB10: 'BA'}[m[1]];
+  const exp = (y, mo) => { const d = new Date(Date.UTC(y, mo, 1)); return new Date(Date.UTC(y, mo, 1 + (4 - d.getUTCDay() + 7) % 7 + 14)); };   // thứ 5 tuần thứ 3
+  const now = new Date(Date.now() + 7 * 36e5); let y = now.getUTCFullYear(), mo = now.getUTCMonth();
+  if (/^\d{4}$/.test(m[2])) { y = 2000 + +m[2].slice(0, 2); mo = +m[2].slice(2) - 1; }
+  else {
+    if (now > exp(y, mo)) { mo++; if (mo > 11) { mo = 0; y++; } }
+    const n = +m[2][0];
+    if (m[2][1] === 'M') { mo += n - 1; }
+    else { let q = [2, 5, 8, 11].find(x => x >= mo); if (q == null) { q = 2; y++; } mo = q + 3 * (n - 1); }
+    while (mo > 11) { mo -= 12; y++; }
+  }
+  const yi = (y - 2010) % 30, yc = yi <= 9 ? String(yi) : 'ABCDEFGHJKLMNPQRSTVW'[yi - 10], mc = '123456789ABC'[mo];
+  return `41${und}${yc}${mc}000`;
+}
 async function vnLoad(end, limit, tries) {
   const [res, how] = VN_RES[st.tf] || VN_RES['1D'], idx = VN_IDX.has(SYM), der = vnDer(), kind = der ? 'derivative' : idx ? 'index' : 'stock';
   const to = Math.floor((end || Date.now() + 6e4) / 1000);
@@ -418,23 +436,30 @@ async function vnLoad(end, limit, tries) {
   const from = Math.floor(to - span);
   // Thử lần lượt các nguồn; nguồn nào trả được nến thì dùng
   const udf = async url => { const j = await (await fetch(url, {cache: 'no-store'})).json(), d = j && (j.t ? j : j.data); return d && Array.isArray(d.t) && d.t.length ? d.t.map((t, i) => [t * 1000, +d.o[i], +d.h[i], +d.l[i], +d.c[i], +d.v[i]]) : null; };
-  const kbs = async () => {
+  const kbs = async (sy) => {
     const dd = t => { const d = new Date(t * 1000 + 7 * 36e5); return `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}`; };
-    const suf = VN_KBS[res], j = await (await fetch(`https://kbbuddywts.kbsec.com.vn/iis-server/investment/${idx ? 'index' : 'stocks'}/${SYM}/data_${suf}?sdate=${dd(from)}&edate=${dd(to)}`, {cache: 'no-store'})).json();
+    const suf = VN_KBS[res], j = await (await fetch(`https://kbbuddywts.kbsec.com.vn/iis-server/investment/${idx ? 'index' : 'stocks'}/${sy}/data_${suf}?sdate=${dd(from)}&edate=${dd(to)}`, {cache: 'no-store'})).json();
     const k = idx || der ? 1 : 1000, tp = t => typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(/[zZ+]/.test(String(t).slice(10)) ? t : (String(t).length <= 10 ? t + 'T00:00' : String(t).replace(' ', 'T').replace(/(\d{2}:\d{2}:\d{2}):\d{1,3}$/, '$1')) + '+07:00');
     const r = (j && j['data_' + suf] || []).map(x => [tp(x.t), x.o / k, x.h / k, x.l / k, x.c / k, +x.v]).filter(r => isFinite(r[0]));
     return r.length ? r : null;
   };
   const srcs = [
-    () => udf(`https://services.entrade.com.vn/chart-api/v2/ohlcs/${kind}?from=${from}&to=${to}&symbol=${SYM}&resolution=${res}`),
-    () => udf(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=${res === '1H' ? 60 : res === '1D' ? 'D' : res}&symbol=${SYM}&from=${from}&to=${to}`),
-    () => udf(`https://iboard-api.ssi.com.vn/statistics/charts/history?resolution=${res === '1H' ? 60 : res === '1D' ? '1D' : res}&symbol=${SYM}&from=${from}&to=${to}`),
+    sy => udf(`https://services.entrade.com.vn/chart-api/v2/ohlcs/${kind}?from=${from}&to=${to}&symbol=${sy}&resolution=${res}`),
+    sy => udf(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=${res === '1H' ? 60 : res === '1D' ? 'D' : res}&symbol=${sy}&from=${from}&to=${to}`),
+    sy => udf(`https://iboard-api.ssi.com.vn/statistics/charts/history?resolution=${res === '1H' ? 60 : res === '1D' ? '1D' : res}&symbol=${sy}&from=${from}&to=${to}`),
     kbs];
+  const tryAll = async sy => {
+    for (let k = vnSrc; k < vnSrc + srcs.length; k++) {
+      const i = k % srcs.length;
+      try { const r = await srcs[i](sy); if (r) { vnSrc = i; return r; } } catch (e) {}
+    }
+    return null;
+  };
+  // Phái sinh: thử tên quen (VN30F1M), không có thì tự đổi sang mã hợp đồng kiểu mới của sàn (vd 41I1G1000) và nhớ lại
   let rows = null;
-  for (let k = vnSrc; k < vnSrc + srcs.length && !rows; k++) {
-    const i = k % srcs.length;
-    try { rows = await srcs[i](); if (rows) vnSrc = i; } catch (e) {}
-  }
+  if (der && vnDerAlt[SYM]) rows = await tryAll(vnDerAlt[SYM]);
+  if (!rows) rows = await tryAll(SYM);
+  if (!rows && der) { const alt = vnKrx(SYM); if (alt && alt !== SYM && (rows = await tryAll(alt))) vnDerAlt[SYM] = alt; }
   // Không có nến trong khoảng này (nghỉ lễ, cuối tuần dài): lùi xa hơn để vẫn hiện phiên gần nhất
   if (!rows && !limit && (!end || tries) && (tries || 0) < 3) return vnLoad(from * 1000, limit, (tries || 0) + 1);
   if (!rows) return [];
@@ -503,7 +528,20 @@ function favUI() {
 async function loadSymbols() {
   const ex = st.ex;
   symSets.spot = symSets.fut = null; favUI();
-  if (EX().vn) { $('symList').innerHTML = VN_LIST.map(x => `<option value="${x}">`).join(''); return; }   // mã chứng khoán VN: danh sách gợi ý có sẵn, gõ mã khác cũng được
+  if (EX().vn) {
+    $('symList').innerHTML = VN_LIST.map(x => `<option value="${x}">`).join('');
+    // Tự lấy danh sách mã mới nhất của sàn (mã mới niêm yết tự có); lỗi thì giữ danh sách sẵn có
+    for (const url of ['https://api-finfo.vndirect.com.vn/v4/stocks?q=type:stock,ifc~status:listed&fields=code&size=3000', 'https://kbbuddywts.kbsec.com.vn/iis-server/investment/stock/search/data']) {
+      try {
+        const j = await (await fetch(url)).json(), out = new Set();
+        const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (/^(code|symbol|sb|stockcode)$/i.test(k) && typeof v === 'string' && /^[A-Z0-9]{3}$/.test(v)) out.add(v); else if (typeof v === 'object') walk(v); } };
+        walk(j);
+        if (ex !== st.ex) return;
+        if (out.size > 300) { for (const x of out) if (!VN_LIST.includes(x)) VN_LIST.push(x); $('symList').innerHTML = VN_LIST.map(x => `<option value="${x}">`).join(''); break; }
+      } catch (e) {}
+    }
+    return;
+  }   // mã chứng khoán VN: danh sách gợi ý có sẵn, gõ mã khác cũng được
   for (const [k, url, pick] of EX().lists) {
     try {
       const j = await (await fetch(url)).json();
