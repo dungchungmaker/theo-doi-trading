@@ -366,7 +366,7 @@ SYNC.ready.then(() => {
 // Đặt đường dẫn về web chính ở đây, ví dụ 'index.html'. Để trống thì ẩn nút.
 const HOME_URL = '';
 let SYM = 'XAUTUSDT';
-const base = () => st.ex === 'vn' ? 'CP' : SYM.replace(/USDT$/, '');
+const base = () => st.ex === 'vn' ? (vnDer() ? 'HĐ' : 'CP') : SYM.replace(/USDT$/, '');
 const $ = id => document.getElementById(id);
 const cv = $('cv'), ctx = cv.getContext('2d'), wrap = $('wrap'), tip = $('tip');
 const TFS = [
@@ -383,15 +383,17 @@ st.ind = Object.assign({sr: true, ema20:true, ema50:false, bb:false, vwap:false,
 for (const id of ['mkt','cnt','wmode','k','vpMode','vpRows','vpVA']) $(id).value = String(st[id]);
 const tfOf = () => TFS.find(t => t[0] === st.tf) || TFS[0];
 $('tfs').innerHTML = TFS.map(t => `<button type="button" data-tf="${t[0]}" title="${t[1]}">${t[0]}</button>`).join('');
-function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn'; $('mktTag').textContent = st.ex === 'vn' ? (VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
+function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn'; $('mktTag').textContent = st.ex === 'vn' ? (vnDer() ? 'Phái sinh · điểm' : VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX/UPCoM' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
 // Chọn mã: danh sách tải từ sàn, kèm các mã hay dùng
 const FAVS = [['XAUTUSDT', 'Vàng XAUT'], ['PAXGUSDT', 'Vàng PAXG'], ['BTCUSDT', 'BTC'], ['ETHUSDT', 'ETH'], ['SOLUSDT', 'SOL'], ['BNBUSDT', 'BNB'], ['XRPUSDT', 'XRP'], ['DOGEUSDT', 'DOGE']];
 // Nguồn dữ liệu: Bitget hoặc Binance (API công khai, chạy thẳng trong trình duyệt)
 // Chứng khoán Việt Nam: nến lấy theo chu kỳ vài giây từ API biểu đồ công khai (DNSE/Entrade), dự phòng KB Securities
 const VN_IDX = new Set(['VNINDEX', 'VN30', 'HNXINDEX', 'HNX30', 'UPCOMINDEX', 'VN100']);
 // Danh sách gợi ý khi gõ / bấm ô tìm mã (mã khác vẫn gõ tay được)
-const VN_LIST = 'VNINDEX VN30 HNXINDEX HNX30 UPCOMINDEX VN100 ACB BCM BID BVH CTG FPT GAS GVR HDB HPG LPB MBB MSN MWG PLX SAB SHB SSB SSI STB TCB TPB VCB VHM VIB VIC VJC VNM VPB VRE DGC DIG DXG EIB FRT GEX HCM HSG KBC KDH NLG NVL PDR PNJ POW REE SBT VCI VHC VND VGC DPM DCM KDC BSR OIL PVS PVD SHS IDC CEO HUT MBS VCS PLC TNG ICG DBC NKG HAG HNG ACV VEA QNS MCH VGI FOX VTP CTR CMG ELC DGW PVT GMD HAH VSC DHC PHR DPR CSV LAS BAF ANV IDI ASM TCH HDG HHV CII FCN LCG VCG C4G KSB PC1 GEG NT2 QTP BWE TDM SIP SZC PVP NAB OCB MSB VIX ORS FTS BSI CTS AGR TVS EVF VPI KHG HDC DXS CRE SCR TDC HQC ITA NTL LDG DRH AAA APH BMP NTP DHG IMP DBD TRA VNS HVN SCS VTO VOS MSH TCM STK GIL VGT DRC CSM SMC TLH HT1 BCC'.split(' ');
-const VN_FAVS = [['VNINDEX', 'VN-Index'], ['VN30', 'VN30'], ['HNXINDEX', 'HNX-Index'], ['FPT', 'FPT'], ['ICG', 'ICG'], ['DBC', 'DBC'], ['HPG', 'HPG'], ['VCB', 'VCB'], ['MWG', 'MWG'], ['SSI', 'SSI'], ['VNM', 'VNM']];
+const VN_LIST = 'VNINDEX VN30 HNXINDEX HNX30 UPCOMINDEX VN100 ACB BCM BID BVH CTG FPT GAS GVR HDB HPG LPB MBB MSN MWG PLX SAB SHB SSB SSI STB TCB TPB VCB VHM VIB VIC VJC VNM VPB VRE DGC DIG DXG EIB FRT GEX HCM HSG KBC KDH NLG NVL PDR PNJ POW REE SBT VCI VHC VND VGC DPM DCM KDC BSR OIL PVS PVD SHS IDC CEO HUT MBS VCS PLC TNG ICG DBC NKG HAG HNG ACV VEA QNS MCH VGI FOX VTP CTR CMG ELC DGW PVT GMD HAH VSC DHC PHR DPR CSV LAS BAF ANV IDI ASM TCH HDG HHV CII FCN LCG VCG C4G KSB PC1 GEG NT2 QTP BWE TDM SIP SZC PVP ABB BVB KLB VAB MSR DDV LTG VSF SNZ PGB SBS TVN VNZ G36 HPP MML VN30F1M VN30F2M VN30F1Q VN30F2Q VN100F1M NAB OCB MSB VIX ORS FTS BSI CTS AGR TVS EVF VPI KHG HDC DXS CRE SCR TDC HQC ITA NTL LDG DRH AAA APH BMP NTP DHG IMP DBD TRA VNS HVN SCS VTO VOS MSH TCM STK GIL VGT DRC CSM SMC TLH HT1 BCC'.split(' ');
+// Phái sinh: hợp đồng tương lai VN30 (tháng này, tháng sau, quý), VN100 và trái phiếu chính phủ
+const vnDer = () => /^(VN30F|VN100F|GB05F|GB10F|41I|41B)/.test(SYM);
+const VN_FAVS = [['VNINDEX', 'VN-Index'], ['VN30', 'VN30'], ['HNXINDEX', 'HNX-Index'], ['UPCOMINDEX', 'UPCoM-Index'], ['VN30F1M', 'Phái sinh VN30F1M'], ['VN30F2M', 'Phái sinh VN30F2M'], ['FPT', 'FPT'], ['ICG', 'ICG'], ['DBC', 'DBC'], ['HPG', 'HPG'], ['VCB', 'VCB'], ['MWG', 'MWG'], ['SSI', 'SSI'], ['VNM', 'VNM']];
 // Khung nào sàn không có sẵn thì gộp từ khung nhỏ hơn: [độ phân giải lấy về, số phút gộp hoặc 'W' tuần]
 const VN_RES = {'1m': ['1', 0], '3m': ['1', 3], '5m': ['5', 0], '15m': ['15', 0], '30m': ['30', 0], '1H': ['1H', 0], '4H': ['1H', 240], '12H': ['1H', 720], '1D': ['1D', 0], '1W': ['1D', 'W']};
 const VN_KBS = {'1': '1P', '5': '5P', '15': '15P', '30': '30P', '1H': '60P', '1D': 'day'};
@@ -410,7 +412,7 @@ function vnAgg(rows, how) {
 }
 let vnSrc = 0;
 async function vnLoad(end, limit, tries) {
-  const [res, how] = VN_RES[st.tf] || VN_RES['1D'], idx = VN_IDX.has(SYM);
+  const [res, how] = VN_RES[st.tf] || VN_RES['1D'], idx = VN_IDX.has(SYM), der = vnDer(), kind = der ? 'derivative' : idx ? 'index' : 'stock';
   const to = Math.floor((end || Date.now() + 6e4) / 1000);
   const span = {'1': 7, '5': 20, '15': 40, '30': 80, '1H': 200, '1D': 1500}[res] * 864e2 * (limit && limit < 20 ? .5 : 1);
   const from = Math.floor(to - span);
@@ -419,12 +421,12 @@ async function vnLoad(end, limit, tries) {
   const kbs = async () => {
     const dd = t => { const d = new Date(t * 1000 + 7 * 36e5); return `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}`; };
     const suf = VN_KBS[res], j = await (await fetch(`https://kbbuddywts.kbsec.com.vn/iis-server/investment/${idx ? 'index' : 'stocks'}/${SYM}/data_${suf}?sdate=${dd(from)}&edate=${dd(to)}`, {cache: 'no-store'})).json();
-    const k = idx ? 1 : 1000, tp = t => typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(/[zZ+]/.test(String(t).slice(10)) ? t : (String(t).length <= 10 ? t + 'T00:00' : String(t).replace(' ', 'T').replace(/(\d{2}:\d{2}:\d{2}):\d{1,3}$/, '$1')) + '+07:00');
+    const k = idx || der ? 1 : 1000, tp = t => typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(/[zZ+]/.test(String(t).slice(10)) ? t : (String(t).length <= 10 ? t + 'T00:00' : String(t).replace(' ', 'T').replace(/(\d{2}:\d{2}:\d{2}):\d{1,3}$/, '$1')) + '+07:00');
     const r = (j && j['data_' + suf] || []).map(x => [tp(x.t), x.o / k, x.h / k, x.l / k, x.c / k, +x.v]).filter(r => isFinite(r[0]));
     return r.length ? r : null;
   };
   const srcs = [
-    () => udf(`https://services.entrade.com.vn/chart-api/v2/ohlcs/${idx ? 'index' : 'stock'}?from=${from}&to=${to}&symbol=${SYM}&resolution=${res}`),
+    () => udf(`https://services.entrade.com.vn/chart-api/v2/ohlcs/${kind}?from=${from}&to=${to}&symbol=${SYM}&resolution=${res}`),
     () => udf(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=${res === '1H' ? 60 : res === '1D' ? 'D' : res}&symbol=${SYM}&from=${from}&to=${to}`),
     () => udf(`https://iboard-api.ssi.com.vn/statistics/charts/history?resolution=${res === '1H' ? 60 : res === '1D' ? '1D' : res}&symbol=${SYM}&from=${from}&to=${to}`),
     kbs];
@@ -1793,7 +1795,7 @@ setInterval(() => {
   const ago = Math.round((Date.now() - (lastPriceTs || lastMsg)) / 1000);
   if (EX().vn) {
     // Giờ giao dịch: thứ 2 – thứ 6, 9:00 – 15:00 giờ Việt Nam
-    const d = new Date(Date.now() + 7 * 36e5), wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), open = wd >= 1 && wd <= 5 && m >= 540 && m < 900;
+    const d = new Date(Date.now() + 7 * 36e5), wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), open = wd >= 1 && wd <= 5 && (vnDer() ? m >= 525 && m < 885 : m >= 540 && m < 900);
     status(open ? `Trực tiếp · cập nhật mỗi 5 giây · ${ago < 6 ? 'vừa xong' : ago + ' giây trước'}` : 'Ngoài giờ giao dịch · giá đóng cửa gần nhất', open ? (ago < 20 ? 'var(--up)' : 'var(--acc)') : '#999');
     return;
   }
