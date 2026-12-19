@@ -389,6 +389,8 @@ const FAVS = [['XAUTUSDT', 'Vàng XAUT'], ['PAXGUSDT', 'Vàng PAXG'], ['BTCUSDT'
 // Nguồn dữ liệu: Bitget hoặc Binance (API công khai, chạy thẳng trong trình duyệt)
 // Chứng khoán Việt Nam: nến lấy theo chu kỳ vài giây từ API biểu đồ công khai (DNSE/Entrade), dự phòng KB Securities
 const VN_IDX = new Set(['VNINDEX', 'VN30', 'HNXINDEX', 'HNX30', 'UPCOMINDEX', 'VN100']);
+// Danh sách gợi ý khi gõ / bấm ô tìm mã (mã khác vẫn gõ tay được)
+const VN_LIST = 'VNINDEX VN30 HNXINDEX HNX30 UPCOMINDEX VN100 ACB BCM BID BVH CTG FPT GAS GVR HDB HPG LPB MBB MSN MWG PLX SAB SHB SSB SSI STB TCB TPB VCB VHM VIB VIC VJC VNM VPB VRE DGC DIG DXG EIB FRT GEX HCM HSG KBC KDH NLG NVL PDR PNJ POW REE SBT VCI VHC VND VGC DPM DCM KDC BSR OIL PVS PVD SHS IDC CEO HUT MBS VCS PLC TNG ICG DBC NKG HAG HNG ACV VEA QNS MCH VGI FOX VTP CTR CMG ELC DGW PVT GMD HAH VSC DHC PHR DPR CSV LAS BAF ANV IDI ASM TCH HDG HHV CII FCN LCG VCG C4G KSB PC1 GEG NT2 QTP BWE TDM SIP SZC PVP NAB OCB MSB VIX ORS FTS BSI CTS AGR TVS EVF VPI KHG HDC DXS CRE SCR TDC HQC ITA NTL LDG DRH AAA APH BMP NTP DHG IMP DBD TRA VNS HVN SCS VTO VOS MSH TCM STK GIL VGT DRC CSM SMC TLH HT1 BCC'.split(' ');
 const VN_FAVS = [['VNINDEX', 'VN-Index'], ['VN30', 'VN30'], ['HNXINDEX', 'HNX-Index'], ['FPT', 'FPT'], ['ICG', 'ICG'], ['DBC', 'DBC'], ['HPG', 'HPG'], ['VCB', 'VCB'], ['MWG', 'MWG'], ['SSI', 'SSI'], ['VNM', 'VNM']];
 // Khung nào sàn không có sẵn thì gộp từ khung nhỏ hơn: [độ phân giải lấy về, số phút gộp hoặc 'W' tuần]
 const VN_RES = {'1m': ['1', 0], '3m': ['1', 3], '5m': ['5', 0], '15m': ['15', 0], '30m': ['30', 0], '1H': ['1H', 0], '4H': ['1H', 240], '12H': ['1H', 720], '1D': ['1D', 0], '1W': ['1D', 'W']};
@@ -406,22 +408,34 @@ function vnAgg(rows, how) {
   }
   return [...out.values()];
 }
-async function vnLoad(end, limit) {
+let vnSrc = 0;
+async function vnLoad(end, limit, tries) {
   const [res, how] = VN_RES[st.tf] || VN_RES['1D'], idx = VN_IDX.has(SYM);
   const to = Math.floor((end || Date.now() + 6e4) / 1000);
-  const span = {'1': 4, '5': 12, '15': 30, '30': 60, '1H': 150, '1D': 1500}[res] * 864e2 * (limit && limit < 20 ? .5 : 1);
+  const span = {'1': 7, '5': 20, '15': 40, '30': 80, '1H': 200, '1D': 1500}[res] * 864e2 * (limit && limit < 20 ? .5 : 1);
   const from = Math.floor(to - span);
-  let rows = null;
-  try {
-    const j = await (await fetch(`https://services.entrade.com.vn/chart-api/v2/ohlcs/${idx ? 'index' : 'stock'}?from=${from}&to=${to}&symbol=${SYM}&resolution=${res}`, {cache: 'no-store'})).json();
-    if (j && Array.isArray(j.t)) rows = j.t.map((t, i) => [t * 1000, +j.o[i], +j.h[i], +j.l[i], +j.c[i], +j.v[i]]);
-  } catch (e) {}
-  if (!rows) {
+  // Thử lần lượt các nguồn; nguồn nào trả được nến thì dùng
+  const udf = async url => { const j = await (await fetch(url, {cache: 'no-store'})).json(), d = j && (j.t ? j : j.data); return d && Array.isArray(d.t) && d.t.length ? d.t.map((t, i) => [t * 1000, +d.o[i], +d.h[i], +d.l[i], +d.c[i], +d.v[i]]) : null; };
+  const kbs = async () => {
     const dd = t => { const d = new Date(t * 1000 + 7 * 36e5); return `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}`; };
     const suf = VN_KBS[res], j = await (await fetch(`https://kbbuddywts.kbsec.com.vn/iis-server/investment/${idx ? 'index' : 'stocks'}/${SYM}/data_${suf}?sdate=${dd(from)}&edate=${dd(to)}`, {cache: 'no-store'})).json();
     const k = idx ? 1 : 1000, tp = t => typeof t === 'number' ? (t < 1e12 ? t * 1000 : t) : Date.parse(/[zZ+]/.test(String(t).slice(10)) ? t : (String(t).length <= 10 ? t + 'T00:00' : String(t).replace(' ', 'T').replace(/(\d{2}:\d{2}:\d{2}):\d{1,3}$/, '$1')) + '+07:00');
-    rows = (j && j['data_' + suf] || []).map(x => [tp(x.t), x.o / k, x.h / k, x.l / k, x.c / k, +x.v]).filter(r => isFinite(r[0]));
+    const r = (j && j['data_' + suf] || []).map(x => [tp(x.t), x.o / k, x.h / k, x.l / k, x.c / k, +x.v]).filter(r => isFinite(r[0]));
+    return r.length ? r : null;
+  };
+  const srcs = [
+    () => udf(`https://services.entrade.com.vn/chart-api/v2/ohlcs/${idx ? 'index' : 'stock'}?from=${from}&to=${to}&symbol=${SYM}&resolution=${res}`),
+    () => udf(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=${res === '1H' ? 60 : res === '1D' ? 'D' : res}&symbol=${SYM}&from=${from}&to=${to}`),
+    () => udf(`https://iboard-api.ssi.com.vn/statistics/charts/history?resolution=${res === '1H' ? 60 : res === '1D' ? '1D' : res}&symbol=${SYM}&from=${from}&to=${to}`),
+    kbs];
+  let rows = null;
+  for (let k = vnSrc; k < vnSrc + srcs.length && !rows; k++) {
+    const i = k % srcs.length;
+    try { rows = await srcs[i](); if (rows) vnSrc = i; } catch (e) {}
   }
+  // Không có nến trong khoảng này (nghỉ lễ, cuối tuần dài): lùi xa hơn để vẫn hiện phiên gần nhất
+  if (!rows && !limit && (!end || tries) && (tries || 0) < 3) return vnLoad(from * 1000, limit, (tries || 0) + 1);
+  if (!rows) return [];
   rows = vnAgg(rows.sort((a, b) => a[0] - b[0]), how);
   if (end) rows = rows.filter(r => r[0] < end);
   return limit ? rows.slice(-limit) : rows;
@@ -487,7 +501,7 @@ function favUI() {
 async function loadSymbols() {
   const ex = st.ex;
   symSets.spot = symSets.fut = null; favUI();
-  if (EX().vn) return;   // mã chứng khoán VN gõ tự do, không cần tải danh sách
+  if (EX().vn) { $('symList').innerHTML = VN_LIST.map(x => `<option value="${x}">`).join(''); return; }   // mã chứng khoán VN: danh sách gợi ý có sẵn, gõ mã khác cũng được
   for (const [k, url, pick] of EX().lists) {
     try {
       const j = await (await fetch(url)).json();
@@ -527,7 +541,7 @@ $('exSel').onchange = e => {
   st.vpR = null; save(); mktUI(); closeLens(); connect(); loadSymbols();
 };
 $('symForm').onsubmit = e => { e.preventDefault(); pickSym($('symIn').value); };
-$('symIn').addEventListener('change', e => { const v = e.target.value.toUpperCase(); const set = symSets[st.mkt]; if (set && set.has(v)) pickSym(v); });
+$('symIn').addEventListener('change', e => { const v = e.target.value.toUpperCase(); const set = symSets[st.mkt]; if ((set && set.has(v)) || (EX().vn && VN_LIST.includes(v))) pickSym(v); });
 $('favs').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.body.classList.remove('mside'); const ex = extraFav.some(x => x[0] === b.dataset.s); pickSym(b.dataset.s, ex ? 'fut' : undefined); };
 function tfUI() { mktUI(); for (const b of $('tfs').children) b.setAttribute('aria-pressed', b.dataset.tf === st.tf); $('tfname').textContent = tfOf()[1]; }
 tfUI();
