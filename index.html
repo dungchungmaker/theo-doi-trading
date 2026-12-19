@@ -483,9 +483,14 @@ const TD_MAP = {
   NICKEL: [['XNI/USD', ''], ['NI1', ''], ['NICKEL', '']], ALUMINUM: [['XAL/USD', ''], ['ALI1', ''], ['AA', 'cổ phiếu Alcoa (nhôm)']],
   ZINC: [['XZN/USD', ''], ['ZINC', '']], LITHIUM: [['LIT', 'quỹ LIT (lithium)']], URANIUM: [['URA', 'quỹ URA (uranium)']],
   COFFEE: [['KC1', ''], ['COFFEE', '']], CORN: [['CORN', 'quỹ CORN']], WHEAT: [['WEAT', 'quỹ WEAT']], SOYBEAN: [['SOYB', 'quỹ SOYB']], SUGAR: [['CANE', 'quỹ CANE']],
-  STEEL: [['SLX', 'quỹ SLX (thép)']], USDVND: [['USD/VND', '']]
+  STEEL: [['SLX', 'quỹ SLX (thép)']],
+  RICE: [['ZR1', ''], ['RR1', ''], ['RICE', '']], COTTON: [['CT1', ''], ['COTTON', '']], COCOA: [['CC1', ''], ['COCOA', '']],
+  IRONORE: [['TIO1', ''], ['VALE', 'cổ phiếu Vale (quặng sắt lớn nhất)']], RIO: [['RIO', '']], BHP: [['BHP', '']],
+  FERT: [['NTR', 'cổ phiếu Nutrien (phân bón lớn nhất)']], MOS: [['MOS', '']], CF: [['CF', '']],
+  COAL: [['BTU', 'cổ phiếu Peabody (than)']], AGRI: [['DBA', 'quỹ DBA (rổ nông sản)']], COMMOD: [['DBC', 'quỹ DBC (rổ hàng hóa)']],
+  GOLDMINER: [['GDX', 'quỹ GDX']], LIVESTOCK: [['HE1', ''], ['LE1', ''], ['COW', '']], USDVND: [['USD/VND', '']]
 };
-const INTL_NAMES = {XPTUSD: 'Bạch kim', XPDUSD: 'Palladium', NICKEL: 'Niken', ALUMINUM: 'Nhôm', ZINC: 'Kẽm', LITHIUM: 'Lithium', URANIUM: 'Uranium', COFFEE: 'Cà phê', CORN: 'Ngô', WHEAT: 'Lúa mì', SOYBEAN: 'Đậu tương', SUGAR: 'Đường', STEEL: 'Thép thế giới', XAUUSD: 'Vàng XAU/USD', XAGUSD: 'Bạc XAG/USD', COPPER: 'Đồng', WTI: 'Dầu WTI', BRENT: 'Dầu Brent', NATGAS: 'Khí tự nhiên', SPX: 'S&P 500', NDX: 'Nasdaq 100', DJI: 'Dow Jones', N225: 'Nikkei 225', HSI: 'Hang Seng', SSEC: 'Thượng Hải', KOSPI: 'KOSPI', US10Y: 'TP Mỹ 10 năm', US02Y: 'TP Mỹ 2 năm', DXY: 'Chỉ số USD', USDVND: 'USD/VND'};
+const INTL_NAMES = {RICE: 'Gạo', COTTON: 'Bông', COCOA: 'Ca cao', IRONORE: 'Quặng sắt', RIO: 'Rio Tinto', BHP: 'BHP', FERT: 'Phân bón', MOS: 'Mosaic', CF: 'CF Industries', COAL: 'Than', AGRI: 'Rổ nông sản', COMMOD: 'Rổ hàng hóa', GOLDMINER: 'Cổ phiếu mỏ vàng', LIVESTOCK: 'Gia súc', XPTUSD: 'Bạch kim', XPDUSD: 'Palladium', NICKEL: 'Niken', ALUMINUM: 'Nhôm', ZINC: 'Kẽm', LITHIUM: 'Lithium', URANIUM: 'Uranium', COFFEE: 'Cà phê', CORN: 'Ngô', WHEAT: 'Lúa mì', SOYBEAN: 'Đậu tương', SUGAR: 'Đường', STEEL: 'Thép thế giới', XAUUSD: 'Vàng XAU/USD', XAGUSD: 'Bạc XAG/USD', COPPER: 'Đồng', WTI: 'Dầu WTI', BRENT: 'Dầu Brent', NATGAS: 'Khí tự nhiên', SPX: 'S&P 500', NDX: 'Nasdaq 100', DJI: 'Dow Jones', N225: 'Nikkei 225', HSI: 'Hang Seng', SSEC: 'Thượng Hải', KOSPI: 'KOSPI', US10Y: 'TP Mỹ 10 năm', US02Y: 'TP Mỹ 2 năm', DXY: 'Chỉ số USD', USDVND: 'USD/VND'};
 const INTL_FAVS = [['XAUUSD', 'Vàng XAU'], ['XAGUSD', 'Bạc XAG'], ['COPPER', 'Đồng'], ['WTI', 'Dầu WTI'], ['SPX', 'S&P 500'], ['NDX', 'Nasdaq'], ['N225', 'Nikkei'], ['US10Y', 'TP Mỹ 10 năm'], ['DXY', 'USD'], ['EURUSD', 'EUR/USD'], ['USDJPY', 'USD/JPY'], ['AAPL', 'Apple'], ['NVDA', 'Nvidia'], ['TSLA', 'Tesla']];
 const TD_RES = {'1m': ['1min', 0], '3m': ['1min', 3], '5m': ['5min', 0], '15m': ['15min', 0], '30m': ['30min', 0], '1H': ['1h', 0], '4H': ['4h', 0], '12H': ['4h', 720], '1D': ['1day', 0], '1W': ['1week', 0]};
 const tdAlt = (st.tdAlt && typeof st.tdAlt === 'object') ? st.tdAlt : (st.tdAlt = {}); let tdNote = '', tdWait = 0, tdNoVol = false;
@@ -721,8 +726,15 @@ const ALIAS = [
   ['pvs|dich vu ky thuat dau khi|dau khi', 'vn', 'PVS', '', 'PTSC'],
   ['pvd|khoan dau khi|dau khi', 'vn', 'PVD', '', 'PV Drilling'],
   ['binh son|loc dau|dau khi', 'vn', 'BSR', '', 'Lọc hóa dầu Bình Sơn'],
-  ['dam ca mau|phan bon', 'vn', 'DCM', '', 'Đạm Cà Mau'],
-  ['dam phu my|phan bon', 'vn', 'DPM', '', 'Đạm Phú Mỹ'],
+  ['dam ca mau|phan bon|ure', 'vn', 'DCM', '', 'Đạm Cà Mau'],
+  ['dam phu my|phan bon|ure', 'vn', 'DPM', '', 'Đạm Phú Mỹ'],
+  ['binh dien|phan bon', 'vn', 'BFC', '', 'Phân bón Bình Điền'],
+  ['lam thao|supe phot phat|phan bon|phan lan', 'vn', 'LAS', '', 'Supe Lâm Thao'],
+  ['loc troi|gao|lua gao', 'vn', 'LTG', '', 'Tập đoàn Lộc Trời (gạo)'],
+  ['an giang|gao|lua gao|xuat khau gao', 'vn', 'AGM', '', 'Xuất nhập khẩu An Giang (gạo)'],
+  ['vinafood|gao|luong thuc', 'vn', 'VSF', '', 'Vinafood 2 (gạo)'],
+  ['than viet nam|than|tkv', 'vn', 'TVD', '', 'Than Vàng Danh'],
+  ['vinacafe|ca phe|cafe', 'vn', 'VCF', '', 'Vinacafé Biên Hòa'],
   ['vietjet|hang khong', 'vn', 'VJC', '', 'Vietjet'],
   ['vietnam airlines|hang khong', 'vn', 'HVN', '', 'Vietnam Airlines'],
   ['ssi|chung khoan', 'vn', 'SSI', '', 'Chứng khoán SSI'],
@@ -749,6 +761,20 @@ const ALIAS = [
   ['lua mi|wheat|nong san', 'intl', 'WHEAT', '', 'Lúa mì (quỹ WEAT)'],
   ['dau tuong|dau nanh|soybean|nong san', 'intl', 'SOYBEAN', '', 'Đậu tương (quỹ SOYB)'],
   ['duong|sugar|nong san', 'intl', 'SUGAR', '', 'Đường (quỹ CANE)'],
+  ['gao|lua gao|rice|nong san', 'intl', 'RICE', '', 'Gạo thế giới (Chicago)'],
+  ['bong|bong vai|cotton|soi', 'intl', 'COTTON', '', 'Bông (cotton)'],
+  ['ca cao|cacao|cocoa|nong san', 'intl', 'COCOA', '', 'Ca cao'],
+  ['heo|lon|lon hoi|heo hoi|bo|gia suc|chan nuoi the gioi', 'intl', 'LIVESTOCK', '', 'Lợn hơi / gia súc (Chicago)'],
+  ['nong san|ro nong san|hang hoa nong nghiep', 'intl', 'AGRI', '', 'Rổ nông sản thế giới (quỹ DBA)'],
+  ['hang hoa|ro hang hoa|commodity|nguyen lieu', 'intl', 'COMMOD', '', 'Rổ hàng hóa thế giới (quỹ DBC)'],
+  ['sat|quang sat|iron|iron ore|kim loai', 'intl', 'IRONORE', '', 'Quặng sắt thế giới'],
+  ['sat|quang sat|rio tinto|kim loai', 'intl', 'RIO', '', 'Rio Tinto (quặng sắt)'],
+  ['sat|quang sat|bhp|kim loai', 'intl', 'BHP', '', 'BHP (quặng sắt)'],
+  ['phan bon|phan dam|ure|kali|fertilizer', 'intl', 'FERT', '', 'Phân bón thế giới (Nutrien)'],
+  ['phan bon|phan lan|mosaic|fertilizer', 'intl', 'MOS', '', 'Mosaic (phân lân, kali)'],
+  ['phan bon|phan dam|ure|fertilizer', 'intl', 'CF', '', 'CF Industries (phân đạm)'],
+  ['than|than da|coal', 'intl', 'COAL', '', 'Than thế giới (Peabody)'],
+  ['mo vang|co phieu vang|gold miner', 'intl', 'GOLDMINER', '', 'Cổ phiếu mỏ vàng (quỹ GDX)'],
   ['euro|eur|eurusd', 'intl', 'EURUSD', '', 'Tỷ giá EUR/USD'],
   ['yen|usdjpy|yen nhat', 'intl', 'USDJPY', '', 'Tỷ giá USD/JPY'],
   ['apple|aapl|co phieu my', 'intl', 'AAPL', '', 'Apple (Mỹ)'],
