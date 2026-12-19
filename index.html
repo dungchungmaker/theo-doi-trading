@@ -551,7 +551,8 @@ const EXS = {
   },
   binance: {
     name: 'Binance',
-    hist: (end, limit) => `https://${st.mkt === 'spot' ? 'api.binance.com/api/v3' : 'fapi.binance.com/fapi/v1'}/klines?symbol=${SYM}&interval=${tfOf()[0].toLowerCase()}&limit=${end ? 1000 : limit || 1000}${end ? '&endTime=' + end : ''}`,
+    hosts: () => st.mkt === 'spot' ? ['api.binance.com', 'data-api.binance.vision', 'api1.binance.com', 'api4.binance.com'] : ['fapi.binance.com'],
+    hist: (end, limit) => `https://${st.mkt === 'spot' ? EXS.binance.hosts()[binHost % EXS.binance.hosts().length] + '/api/v3' : 'fapi.binance.com/fapi/v1'}/klines?symbol=${SYM}&interval=${tfOf()[0].toLowerCase()}&limit=${end ? 1000 : limit || 1000}${end ? '&endTime=' + end : ''}`,
     rows: j => Array.isArray(j) ? j : [],
     ws: () => `wss://${st.mkt === 'spot' ? 'stream.binance.com:9443' : 'fstream.binance.com'}/stream?streams=${SYM.toLowerCase()}@kline_${tfOf()[0].toLowerCase()}/${SYM.toLowerCase()}@aggTrade`,
     open() { return 0; },
@@ -570,8 +571,18 @@ const EX = () => EXS[st.ex] || EXS.bitget;
 async function getRows(end, limit) {
   const ex = EX();
   if (ex.load) return ex.load(end, limit);
-  return ex.rows(await (await fetch(ex.hist(end, limit), {cache: 'no-store'})).json());
+  // Một số mạng chặn địa chỉ chính của sàn: thử lần lượt các địa chỉ dự phòng
+  const tries = ex.hosts ? ex.hosts().length : 1;
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(ex.hist(end, limit), {cache: 'no-store'});
+      const rows = ex.rows(await r.json());
+      if (rows.length || !ex.hosts || k + 1 >= tries) return rows;
+    } catch (e) { if (!ex.hosts || k + 1 >= tries) throw e; }
+    binHost++;
+  }
 }
+let binHost = 0;
 const symSets = {spot: null, fut: null}, extraFav = [];
 function favUI() {
   const list = EX().favs || FAVS.concat(st.mkt === 'fut' ? extraFav : []);
@@ -1038,11 +1049,13 @@ function calcInd() {
   }
 }
 
+let histOk = true;
 async function loadHistory(g) {
   try {
     const rows = await getRows();
-    if (g === gen && rows.length) { lastMsg = lastPriceTs = Date.now(); upsert(rows.slice().sort((a, b) => a[0] - b[0])); applyView(); if (bars.length < st.cnt) loadOlder(); }
-  } catch (e) { /* trình duyệt chặn thì dùng ảnh chụp từ websocket */ }
+    if (g === gen && rows.length) { histOk = true; lastMsg = lastPriceTs = Date.now(); upsert(rows.slice().sort((a, b) => a[0] - b[0])); applyView(); if (bars.length < st.cnt) loadOlder(); return; }
+  } catch (e) { /* mạng chặn thì tạm dùng nến từ luồng trực tiếp, lát nữa thử lại */ }
+  if (g === gen) histOk = false;
 }
 
 // keep = true: chỉ nối lại luồng dữ liệu, giữ nguyên mọi thứ đang xem (vị trí kéo, tỉ lệ, kính lúp…)
@@ -1211,7 +1224,7 @@ function draw() {
     const ref = bars.slice(Math.max(0, end + 1 - st.cnt), end + 1), sorted = ref.map(b => b.v).sort((a, b) => a - b), med = sorted[sorted.length >> 1] || 1;
     const total = ref.reduce((s2, b) => s2 + Math.max(ratio(Math.max(b.v, med * .02) / med), minR) + gapR, 0);
     const n = Math.max(1, ref.length);
-    sc = {key, n, med, sorted, unit: plotW / Math.max(total, n * (1 + gapR) * .5), avgW: 0};
+    sc = {key, n, med, sorted, unit: plotW / Math.max(total, n * (1 + gapR) * .5, Math.min(st.cnt, 60) * (1 + gapR)), avgW: 0};   // ít nến (chưa tải được lịch sử) thì nến vẫn cỡ bình thường, không phình kín khung
     sc.avgW = total / n * sc.unit;
   }
   slotW = sc.avgW;
@@ -2060,13 +2073,17 @@ setInterval(() => {
     status(open ? `Trực tiếp · cập nhật mỗi 5 giây · ${ago < 6 ? 'vừa xong' : ago + ' giây trước'}` : 'Ngoài giờ giao dịch · giá đóng cửa gần nhất', open ? (ago < 20 ? 'var(--up)' : 'var(--acc)') : '#999');
     return;
   }
+  if (!histOk && bars.length < 30) { status(`Trực tiếp · chưa tải được nến cũ từ ${EX().name}, đang thử lại…`, 'var(--acc)'); return; }
   status(`Trực tiếp · ${st.mkt === 'spot' ? 'Spot' : 'Hợp đồng'} · cập nhật ${ago < 2 ? 'vừa xong' : ago + ' giây trước'}`, ago < 20 ? 'var(--up)' : 'var(--acc)');
 }, 1000);
 // Vẽ lại mỗi giây để đồng hồ đếm ngược chạy
 setInterval(() => { if (bars.length) schedule(); }, 1000);
 // Định kỳ lấy lại các nến mới nhất từ sàn (REST) để sửa sai lệch nếu websocket rớt gói
 async function resync() {
-  if (syncing || demoT || !bars.length || location.hash === '#demo' || EX().intl) return;
+  if (demoT || location.hash === '#demo') return;
+  // Chưa tải được nến cũ (mạng chặn tạm thời): thử lại, không để chỉ có vài cây nến
+  if (!histOk && !syncing && bars.length < 30) { syncing = true; try { await loadHistory(gen); } finally { syncing = false; } return; }
+  if (syncing || !bars.length || EX().intl) return;
   syncing = true; const g = gen;
   try {
     const rows = await getRows(0, 5);
