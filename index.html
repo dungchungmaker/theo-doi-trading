@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-u
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:16px clamp(12px,3vw,28px) 8px}
 h1{font-size:clamp(24px,4vw,36px);line-height:1.05;margin:0;font-weight:600}
 #price{font-size:clamp(24px,4vw,36px);font-weight:500;font-variant-numeric:tabular-nums}
-#chg{font-weight:500}#symForm{display:flex;gap:6px}#symIn{font:inherit;font-size:16px;min-height:40px;width:170px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-transform:uppercase}#symIn::placeholder{text-transform:none}#favs{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}#favs button{min-height:34px;font-size:14px;padding:2px 10px;border-radius:16px}#favs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}label.exl{font-size:14px}#mktTag{font-size:14px;padding:4px 10px;border-radius:14px;background:var(--line)}#mktTag.fut{background:#ff4f00;color:#fff}
+#chg{font-weight:500}#symForm{display:flex;gap:6px;position:relative}#symSug{position:absolute;top:100%;left:0;z-index:60;margin-top:4px;width:min(360px,92vw);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:4px}#symSug .sg{display:grid;grid-template-columns:76px 1fr;gap:0 8px;width:100%;text-align:left;border:0;border-radius:6px;background:none;padding:6px 8px;min-height:0;font-size:14px;color:var(--ink);cursor:pointer}#symSug .sg small{grid-column:2;color:var(--mute);font-size:12px}#symSug .sg.on,#symSug .sg:hover{background:var(--bg)}#symSug .sg-off{opacity:.55}.sg-none{padding:8px;font-size:13px;color:var(--mute)}#symIn{font:inherit;font-size:16px;min-height:40px;width:170px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}#favs{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}#favs button{min-height:34px;font-size:14px;padding:2px 10px;border-radius:16px}#favs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}label.exl{font-size:14px}#mktTag{font-size:14px;padding:4px 10px;border-radius:14px;background:var(--line)}#mktTag.fut{background:#ff4f00;color:#fff}
 #status{margin-inline-start:auto;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
 #dot{width:9px;height:9px;border-radius:50%;background:#999}
 a{color:inherit}
@@ -111,7 +111,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
 </head>
 <body>
 <header id="top">
-  <form id="symForm" autocomplete="off"><input id="symIn" list="symList" placeholder="🔍 Tìm mã" aria-label="Chọn mã" spellcheck="false"><datalist id="symList"></datalist><button type="submit">Xem</button></form>
+  <form id="symForm" autocomplete="off"><input id="symIn" placeholder="🔍 Tìm mã hoặc tên (vàng, bạc…)" aria-label="Chọn mã" spellcheck="false"><datalist id="symList"></datalist><button type="submit">Xem</button><div id="symSug" hidden role="listbox"></div></form>
   <strong id="symName">XAUTUSDT</strong><span id="mktTag"></span>
   <span id="status"><span id="dot"></span><span id="stxt">Đang kết nối Bitget…</span></span>
   <div id="tbar"><span class="sep"></span>
@@ -580,7 +580,156 @@ $('exSel').onchange = e => {
   SYM = st.sym = st.symBy[st.ex] || (st.ex === 'vn' ? 'VNINDEX' : 'XAUTUSDT');
   st.vpR = null; save(); mktUI(); closeLens(); connect(); loadSymbols();
 };
-$('symForm').onsubmit = e => { e.preventDefault(); pickSym($('symIn').value); };
+// ===== Tìm mã bằng tiếng Việt: gõ tên (bạc, vàng, Vinamilk, ngân hàng...) để được gợi ý mã =====
+const noDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+// [từ khóa (cách nhau bằng |), sàn, mã, thị trường, tên hiển thị]; sàn '' = chưa có nguồn dữ liệu miễn phí
+const ALIAS = [
+  ['vang|gold|vang the gioi|xau|xauusd|vang quoc te', 'binance', 'XAUUSDT', 'fut', 'Vàng thế giới (bám XAUUSD)'],
+  ['vang|gold|xaut|vang tether', 'bitget', 'XAUTUSDT', 'spot', 'Vàng XAUT (Tether Gold)'],
+  ['vang|gold|paxg', 'bitget', 'PAXGUSDT', 'spot', 'Vàng PAXG'],
+  ['bac|silver|xag|xagusd|bac the gioi', 'binance', 'XAGUSDT', 'fut', 'Bạc thế giới (bám XAGUSD)'],
+  ['bitcoin|btc|tien dien tu|tien so', 'binance', 'BTCUSDT', 'spot', 'Bitcoin'],
+  ['ethereum|eth|ether', 'binance', 'ETHUSDT', 'spot', 'Ethereum'],
+  ['solana|sol', 'binance', 'SOLUSDT', 'spot', 'Solana'],
+  ['bnb|binance coin', 'binance', 'BNBUSDT', 'spot', 'BNB'],
+  ['ripple|xrp', 'binance', 'XRPUSDT', 'spot', 'XRP'],
+  ['dogecoin|doge', 'binance', 'DOGEUSDT', 'spot', 'Dogecoin'],
+  ['vn index|vnindex|vni|chi so|chung khoan|hose|san ho chi minh', 'vn', 'VNINDEX', '', 'VN-Index (HOSE)'],
+  ['vn30|ro vn30|30 co phieu lon', 'vn', 'VN30', '', 'Chỉ số VN30'],
+  ['hnx|hnx index|san ha noi|chi so', 'vn', 'HNXINDEX', '', 'HNX-Index'],
+  ['upcom|upcom index|chi so', 'vn', 'UPCOMINDEX', '', 'UPCoM-Index'],
+  ['phai sinh|hop dong tuong lai|vn30f|vn30f1m|ky han gan', 'vn', 'VN30F1M', '', 'Phái sinh VN30 tháng gần'],
+  ['phai sinh|hop dong tuong lai|vn30f2m', 'vn', 'VN30F2M', '', 'Phái sinh VN30 tháng kế tiếp'],
+  ['phai sinh|vn100f|vn100', 'vn', 'VN100F1M', '', 'Phái sinh VN100 tháng gần'],
+  ['fpt|cong nghe|vien thong', 'vn', 'FPT', '', 'FPT'],
+  ['viettel|viettel global|vien thong', 'vn', 'VGI', '', 'Viettel Global'],
+  ['song hong|icg|xay dung', 'vn', 'ICG', '', 'Xây dựng Sông Hồng'],
+  ['dabaco|thuc an chan nuoi|chan nuoi', 'vn', 'DBC', '', 'Dabaco'],
+  ['hoa phat|thep', 'vn', 'HPG', '', 'Hòa Phát'],
+  ['hoa sen|thep', 'vn', 'HSG', '', 'Tôn Hoa Sen'],
+  ['nam kim|thep', 'vn', 'NKG', '', 'Thép Nam Kim'],
+  ['vinamilk|sua', 'vn', 'VNM', '', 'Vinamilk'],
+  ['vietcombank|ngan hang|ngoai thuong', 'vn', 'VCB', '', 'Vietcombank'],
+  ['bidv|ngan hang|dau tu phat trien', 'vn', 'BID', '', 'BIDV'],
+  ['vietinbank|ngan hang|cong thuong', 'vn', 'CTG', '', 'VietinBank'],
+  ['techcombank|ngan hang|ky thuong', 'vn', 'TCB', '', 'Techcombank'],
+  ['mb|mbbank|quan doi|ngan hang', 'vn', 'MBB', '', 'MB Bank'],
+  ['acb|a chau|ngan hang', 'vn', 'ACB', '', 'ACB'],
+  ['vpbank|thinh vuong|ngan hang', 'vn', 'VPB', '', 'VPBank'],
+  ['sacombank|sai gon thuong tin|ngan hang', 'vn', 'STB', '', 'Sacombank'],
+  ['hdbank|ngan hang', 'vn', 'HDB', '', 'HDBank'],
+  ['the gioi di dong|mwg|dien may xanh|ban le', 'vn', 'MWG', '', 'Thế Giới Di Động'],
+  ['fpt retail|long chau|ban le', 'vn', 'FRT', '', 'FPT Retail'],
+  ['vingroup|vin', 'vn', 'VIC', '', 'Vingroup'],
+  ['vinhomes|bat dong san|nha dat', 'vn', 'VHM', '', 'Vinhomes'],
+  ['vincom retail|bat dong san', 'vn', 'VRE', '', 'Vincom Retail'],
+  ['novaland|bat dong san|nha dat', 'vn', 'NVL', '', 'Novaland'],
+  ['khang dien|bat dong san', 'vn', 'KDH', '', 'Nhà Khang Điền'],
+  ['dat xanh|bat dong san', 'vn', 'DXG', '', 'Đất Xanh'],
+  ['kinh bac|khu cong nghiep', 'vn', 'KBC', '', 'Kinh Bắc'],
+  ['masan|hang tieu dung', 'vn', 'MSN', '', 'Masan'],
+  ['sabeco|bia', 'vn', 'SAB', '', 'Sabeco'],
+  ['petrolimex|xang dau', 'vn', 'PLX', '', 'Petrolimex'],
+  ['pv gas|khi|dau khi', 'vn', 'GAS', '', 'PV Gas'],
+  ['pvs|dich vu ky thuat dau khi|dau khi', 'vn', 'PVS', '', 'PTSC'],
+  ['pvd|khoan dau khi|dau khi', 'vn', 'PVD', '', 'PV Drilling'],
+  ['binh son|loc dau|dau khi', 'vn', 'BSR', '', 'Lọc hóa dầu Bình Sơn'],
+  ['dam ca mau|phan bon', 'vn', 'DCM', '', 'Đạm Cà Mau'],
+  ['dam phu my|phan bon', 'vn', 'DPM', '', 'Đạm Phú Mỹ'],
+  ['vietjet|hang khong', 'vn', 'VJC', '', 'Vietjet'],
+  ['vietnam airlines|hang khong', 'vn', 'HVN', '', 'Vietnam Airlines'],
+  ['ssi|chung khoan', 'vn', 'SSI', '', 'Chứng khoán SSI'],
+  ['vndirect|chung khoan', 'vn', 'VND', '', 'VNDirect'],
+  ['vietcap|chung khoan', 'vn', 'VCI', '', 'Vietcap'],
+  ['hcm|hsc|chung khoan', 'vn', 'HCM', '', 'Chứng khoán HSC'],
+  ['dien|dien luc|nhiet dien', 'vn', 'POW', '', 'PV Power'],
+  ['cao su|cao su phuoc hoa', 'vn', 'PHR', '', 'Cao su Phước Hòa'],
+  ['cang|gemadept|logistics', 'vn', 'GMD', '', 'Gemadept'],
+  // Chưa có nguồn miễn phí: hiện để biết, cần bật nguồn quốc tế (Twelve Data)
+  ['dong|copper|kim loai dong|hg', '', 'COPPER', '', 'Đồng (copper)'],
+  ['nikkei|nikken|nhat ban|nikkei 225|n225', '', 'N225', '', 'Nikkei 225 (Nhật Bản)'],
+  ['trai phieu my|trai phieu my 10 nam|lai suat my|us10y|tnx|bond', '', 'US10Y', '', 'Lợi suất trái phiếu Mỹ 10 năm'],
+  ['trai phieu my 2 nam|us02y', '', 'US02Y', '', 'Lợi suất trái phiếu Mỹ 2 năm'],
+  ['s&p|s p 500|sp500|spx|chung khoan my', '', 'SPX', '', 'S&P 500 (Mỹ)'],
+  ['dow jones|dow|dji|chung khoan my', '', 'DJI', '', 'Dow Jones (Mỹ)'],
+  ['nasdaq|ndx|cong nghe my', '', 'NDX', '', 'Nasdaq 100 (Mỹ)'],
+  ['dau tho|dau|wti|brent|oil|dau mo', '', 'WTI', '', 'Dầu thô WTI'],
+  ['khi dot|khi tu nhien|natural gas', '', 'NATGAS', '', 'Khí tự nhiên'],
+  ['usd|dollar|do la|dxy|chi so do la', '', 'DXY', '', 'Chỉ số đô la Mỹ (DXY)'],
+  ['ty gia|usd vnd|do la viet nam', '', 'USDVND', '', 'Tỷ giá USD/VND'],
+  ['hang seng|hong kong', '', 'HSI', '', 'Hang Seng (Hồng Kông)'],
+  ['thuong hai|trung quoc|shanghai', '', 'SSEC', '', 'Shanghai Composite (Trung Quốc)'],
+  ['kospi|han quoc', '', 'KOSPI', '', 'KOSPI (Hàn Quốc)'],
+].map(([k, ex, sym, mkt, label]) => ({keys: k.split('|').map(noDau), ex, sym, mkt, label}));
+const EXNAME = {bitget: 'Bitget', binance: 'Binance', vn: 'CK Việt Nam', '': 'Cần nguồn quốc tế'};
+function suggest(q) {
+  const n = noDau(q), u = String(q || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!n) return [];
+  const out = [], seen = new Set();
+  const add = (o, score) => { const id = o.ex + ':' + o.sym; if (seen.has(id)) return; seen.add(id); out.push({...o, score}); };
+  for (const a of ALIAS) {
+    let s = 0;
+    for (const k of a.keys) {
+      if (k === n) s = Math.max(s, 100);
+      else if (k.startsWith(n)) s = Math.max(s, 80 - k.length / 10);
+      else if ((' ' + k).includes(' ' + n)) s = Math.max(s, 60);
+      else if (n.length >= 3 && k.includes(n)) s = Math.max(s, 40);
+      else if (n.length >= 4 && n.includes(k) && k.length >= 3) s = Math.max(s, 50);
+    }
+    if (noDau(a.label).includes(n)) s = Math.max(s, 70);
+    if (s) add(a, s + (a.ex === st.ex ? 5 : 0) + (a.ex ? 0 : -20));
+  }
+  // Mã gõ trực tiếp: tìm trong danh sách của sàn đang chọn
+  if (u) {
+    const codes = EX().vn ? VN_LIST : [...(symSets[st.mkt] || []), ...(symSets[st.mkt === 'spot' ? 'fut' : 'spot'] || [])];
+    for (const c of codes) if (c.startsWith(u) || (!EX().vn && c.startsWith(u + 'USDT'))) {
+      const mkt = EX().vn ? '' : (symSets[st.mkt] && symSets[st.mkt].has(c) ? st.mkt : (st.mkt === 'spot' ? 'fut' : 'spot'));
+      add({ex: st.ex, sym: c, mkt, label: c}, c === u || c === u + 'USDT' ? 120 : 90 - c.length);
+      if (out.length > 40) break;
+    }
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 12);
+}
+let sugItems = [], sugIdx = -1;
+function sugUI() {
+  const box = $('symSug'), q = $('symIn').value;
+  sugItems = suggest(q); sugIdx = sugItems.findIndex(x => x.ex);
+  if (!sugItems.length) { box.hidden = !q.trim(); box.innerHTML = q.trim() ? '<div class="sg-none">Không thấy. Thử gõ tên khác hoặc mã (VD: vàng, bạc, ngân hàng, FPT)</div>' : ''; return; }
+  box.innerHTML = sugItems.map((x, i) => `<button type="button" data-i="${i}" class="sg${x.ex ? '' : ' sg-off'}${i === sugIdx ? ' on' : ''}"><b>${x.sym.replace(/USDT$/, '')}</b><span>${x.label}</span><small>${x.ex ? EXNAME[x.ex] + (x.mkt === 'fut' ? ' · HĐ' : '') : 'cần bật nguồn quốc tế'}</small></button>`).join('');
+  box.hidden = false;
+}
+function sugClose() { $('symSug').hidden = true; sugItems = []; sugIdx = -1; }
+function goTo(o) {
+  if (!o || !o.ex) { status(`${o ? o.label : 'Mã này'}: chưa có nguồn dữ liệu miễn phí, cần bật nguồn quốc tế (Twelve Data)`, 'var(--dn)'); return; }
+  sugClose(); document.body.classList.remove('mside');
+  if (o.ex !== st.ex) {
+    (st.symBy ||= {})[st.ex] = SYM; st.ex = o.ex; $('exSel').value = o.ex;
+    if (o.mkt) { st.mkt = o.mkt; $('mkt').value = o.mkt; }
+    SYM = st.sym = o.sym; st.vpR = null; $('symIn').value = ''; save(); mktUI(); closeLens(); connect(); loadSymbols();
+  } else pickSym(o.sym, o.mkt || undefined);
+}
+$('symIn').addEventListener('input', sugUI);
+$('symIn').addEventListener('focus', () => { if ($('symIn').value.trim()) sugUI(); });
+$('symIn').addEventListener('keydown', e => {
+  if ($('symSug').hidden || !sugItems.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); const d = e.key === 'ArrowDown' ? 1 : -1;
+    sugIdx = (sugIdx + d + sugItems.length) % sugItems.length;
+    [...$('symSug').children].forEach((b, i) => b.classList.toggle('on', i === sugIdx));
+  } else if (e.key === 'Escape') sugClose();
+});
+$('symSug').addEventListener('mousedown', e => e.preventDefault());
+$('symSug').onclick = e => { const b = e.target.closest('button'); if (b) goTo(sugItems[+b.dataset.i]); };
+$('symIn').addEventListener('blur', () => setTimeout(sugClose, 150));
+$('symForm').onsubmit = e => {
+  e.preventDefault();
+  const v = $('symIn').value, u = v.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const exact = sugItems.find(x => x.ex === st.ex && (x.sym === u || x.sym === u + 'USDT'));
+  if (exact) return goTo(exact);
+  if (sugItems[sugIdx]) return goTo(sugItems[sugIdx]);
+  if (sugItems[0] && !sugItems[0].ex && sugItems[0].score >= 40) return goTo(sugItems[0]);
+  sugClose(); pickSym(v);
+};
 $('symIn').addEventListener('change', e => { const v = e.target.value.toUpperCase(); const set = symSets[st.mkt]; if ((set && set.has(v)) || (EX().vn && VN_LIST.includes(v))) pickSym(v); });
 $('favs').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.body.classList.remove('mside'); const ex = extraFav.some(x => x[0] === b.dataset.s); pickSym(b.dataset.s, ex ? 'fut' : undefined); };
 function tfUI() { mktUI(); for (const b of $('tfs').children) b.setAttribute('aria-pressed', b.dataset.tf === st.tf); $('tfname').textContent = tfOf()[1]; }
