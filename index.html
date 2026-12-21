@@ -58,7 +58,7 @@ h2{font-size:15px;margin:0 0 8px;font-weight:600}
 /* Bố cục kiểu sàn giao dịch: thanh công cụ trên, công cụ vẽ bên trái, biểu đồ giữa, danh sách theo dõi bên phải */
 body{font-size:14px}
 #top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 8px;background:var(--panel);border-bottom:1px solid var(--line);min-height:46px}
-#top select,#top button,#top input{min-height:34px;font-size:14px}
+#top select,#top button,#top input{min-height:34px;font-size:14px}#ctabs{flex-basis:100%;display:flex;gap:4px;overflow-x:auto;padding-top:2px;scrollbar-width:none}#ctabs .ct{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:var(--bg);padding:0 2px 0 10px;min-height:32px;white-space:nowrap;cursor:pointer;font-size:14px}#ctabs .ct.on{background:var(--panel);border-bottom-color:#ff4f00;font-weight:600}#ctabs .ct small{color:var(--mute);font-weight:400;margin-left:4px;font-size:12px}#ctabs .ct button{border:0;background:none;min-height:28px;min-width:28px;padding:0;color:var(--mute);font-size:16px}#ctabs .ct:only-of-type button{display:none}#ctabs .add{min-height:32px;min-width:36px;border-radius:8px;font-size:18px}
 #symIn{width:130px}#symName{font-size:16px;font-weight:600;padding:0 4px}
 .sep{width:1px;height:24px;background:var(--line);margin:0 4px}.grow{flex:1}
 #tfs{display:flex;gap:2px;padding:0;border:0}#tfs button{min-width:36px;padding:2px 6px;border-color:transparent;background:transparent;font-weight:500}#tfs button[aria-pressed=true]{background:var(--line);color:var(--acc)}
@@ -126,6 +126,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
   <span class="grow"></span>
   <span id="price">–</span><span id="chg"></span>
   <a id="home" href="#" hidden>← Trang chính</a>
+  <nav id="ctabs" aria-label="Các tab biểu đồ"></nav>
 </header>
 <div id="pInd" popover class="pop"><div id="inds" role="group" aria-label="Chỉ báo"></div></div>
 <div id="pSr" popover class="pop">
@@ -383,7 +384,7 @@ st.ind = Object.assign({sr: true, ema20:true, ema50:false, bb:false, vwap:false,
 for (const id of ['mkt','cnt','wmode','k','vpMode','vpRows','vpVA']) $(id).value = String(st[id]);
 const tfOf = () => TFS.find(t => t[0] === st.tf) || TFS[0];
 $('tfs').innerHTML = TFS.map(t => `<button type="button" data-tf="${t[0]}" title="${t[1]}">${t[0]}</button>`).join('');
-function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn' && st.ex !== 'intl'; $('mktTag').title = st.ex === 'intl' ? 'Bấm để nhập/đổi mã API Twelve Data' : ''; $('mktTag').textContent = st.ex === 'intl' ? 'Quốc tế · ' + (INTL_NAMES[SYM] || SYM) + (tdNote ? ' · qua ' + tdNote : '') + (tdNoVol ? ' · không có KL, độ rộng nến theo biên độ giá' : '') + (st.tdKey ? '' : ' · bấm để nhập mã API') : st.ex === 'vn' ? (vnDer() ? 'Phái sinh · điểm' : VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX/UPCoM' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); }
+function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn' && st.ex !== 'intl'; $('mktTag').title = st.ex === 'intl' ? 'Bấm để nhập/đổi mã API Twelve Data' : ''; $('mktTag').textContent = st.ex === 'intl' ? 'Quốc tế · ' + (INTL_NAMES[SYM] || SYM) + (tdNote ? ' · qua ' + tdNote : '') + (tdNoVol ? ' · không có KL, độ rộng nến theo biên độ giá' : '') + (st.tdKey ? '' : ' · bấm để nhập mã API') : st.ex === 'vn' ? (vnDer() ? 'Phái sinh · điểm' : VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX/UPCoM' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); if (window.tabsUI) tabsUI(); }
 // Chọn mã: danh sách tải từ sàn, kèm các mã hay dùng
 const FAVS = [['XAUTUSDT', 'Vàng XAUT'], ['PAXGUSDT', 'Vàng PAXG'], ['BTCUSDT', 'BTC'], ['ETHUSDT', 'ETH'], ['SOLUSDT', 'SOL'], ['BNBUSDT', 'BNB'], ['XRPUSDT', 'XRP'], ['DOGEUSDT', 'DOGE']];
 // Nguồn dữ liệu: Bitget hoặc Binance (API công khai, chạy thẳng trong trình duyệt)
@@ -2205,6 +2206,45 @@ addEventListener('online', () => { if (!demoT) { reconnect(); resync(); } });
 // Nếu im lặng quá 60 giây thì kết nối lại
 setInterval(() => { if (ws && lastMsg && Date.now() - lastMsg > 30000) { lastMsg = 0; reconnect(); resync(); } }, 10000);
 
+// ===== Tab biểu đồ: mỗi tab một mã (sàn, khung giờ, thu phóng riêng), như TradingView; đồng bộ qua các máy cùng cài đặt =====
+{
+  const cur = () => ({ex: st.ex, sym: SYM, mkt: st.mkt, tf: st.tf, cnt: st.cnt, view: viewReady && bars.length ? viewSnap() : (st.tabs && st.tabs[st.tabI] || {}).view || null});
+  if (!Array.isArray(st.tabs) || !st.tabs.length) { st.tabs = [cur()]; st.tabI = 0; }
+  st.tabI = Math.max(0, Math.min(st.tabs.length - 1, st.tabI | 0));
+  const nameOf = t => { const s = String(t.sym || ''); return t.ex === 'intl' ? (INTL_NAMES[s] || s) : t.ex === 'vn' ? s : s.replace(/USDT$/, ''); };
+  const exShort = {bitget: 'Bitget', binance: 'Binance', vn: 'VN', intl: 'QT'};
+  window.tabsUI = () => {
+    const t = st.tabs[st.tabI]; if (t) Object.assign(t, {ex: st.ex, sym: SYM, mkt: st.mkt, tf: st.tf, cnt: st.cnt});
+    $('ctabs').innerHTML = st.tabs.map((t, i) => `<div class="ct${i === st.tabI ? ' on' : ''}" data-i="${i}" role="tab" aria-selected="${i === st.tabI}" title="${t.sym} · ${t.tf}">${nameOf(t)}<small>${exShort[t.ex] || ''} ${t.tf}</small><button type="button" data-x="${i}" aria-label="Đóng tab" title="Đóng tab">×</button></div>`).join('') + '<button type="button" class="add" title="Thêm tab" aria-label="Thêm tab">+</button>';
+  };
+  function openTab(i) {
+    if (i === st.tabI || !st.tabs[i]) return;
+    st.tabs[st.tabI] = cur();
+    const t = st.tabs[i]; st.tabI = i;
+    if (t.ex !== st.ex) { (st.symBy ||= {})[st.ex] = SYM; st.ex = t.ex; $('exSel').value = t.ex; }
+    if (t.mkt) { st.mkt = t.mkt; $('mkt').value = t.mkt; }
+    if (t.tf) st.tf = t.tf;
+    if (t.cnt) { st.cnt = t.cnt; if (![...$('cnt').options].some(o => +o.value === st.cnt)) $('cnt').add(new Option(st.cnt, st.cnt)); $('cnt').value = String(st.cnt); }
+    SYM = st.sym = t.sym; st.vpR = null; st.view = t.view || null; save();
+    closeLens(); tfUI(); connect(); viewPend = t.view || null; loadSymbols();
+  }
+  $('ctabs').onclick = e => {
+    const x = e.target.closest('[data-x]');
+    if (x) {
+      e.stopPropagation(); const i = +x.dataset.x; if (st.tabs.length < 2) return;
+      if (i === st.tabI) { const j = i > 0 ? i - 1 : 1; openTab(j); }
+      st.tabs.splice(i, 1); if (st.tabI > i) st.tabI--; save(); tabsUI(); return;
+    }
+    if (e.target.closest('.add')) {
+      st.tabs[st.tabI] = cur(); st.tabs.push({...cur(), view: null}); openTab(st.tabs.length - 1);
+      tabsUI(); $('symIn').focus(); status('Tab mới: gõ mã hoặc tên (vàng, VN-Index, BTC…) vào ô tìm để chọn', 'var(--acc)'); return;
+    }
+    const c = e.target.closest('.ct'); if (c) openTab(+c.dataset.i);
+  };
+  // Lưu vị trí xem của tab đang mở để quay lại vẫn y như cũ
+  setInterval(() => { if (!viewReady || viewPend || !bars.length) return; const t = st.tabs[st.tabI], v = viewSnap(); if (t && JSON.stringify(t.view) !== JSON.stringify(v)) { t.view = v; save(); } }, 2000);
+  tabsUI();
+}
 if (location.hash === '#demo') demo(); else { connect(); loadSymbols(); }
 });
 </script>
