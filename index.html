@@ -158,6 +158,15 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
     <label>Đột biến khi ≥ <select id="k"><option value="2">2×</option><option value="2.5">2,5×</option><option value="3" selected>3×</option><option value="4">4×</option><option value="5">5×</option></select> TB 20 nến</label>
   </div>
 </div>
+<div id="pFib" popover class="pop"><div style="padding:12px 14px;display:grid;gap:8px;min-width:260px">
+<strong>Fibonacci · các mức</strong>
+<div id="fibLv" style="display:grid;grid-template-columns:repeat(3,auto);gap:4px 12px"></div>
+<label>Thêm mức (cách nhau dấu phẩy): <input id="fibAdd" placeholder="vd 0.65, 2.618" style="width:140px"></label>
+<label><input type="checkbox" id="fibPx"> Hiện giá cạnh mỗi mức</label>
+<label><input type="checkbox" id="fibFill"> Tô nền giữa các mức</label>
+<label><input type="checkbox" id="fibOne"> Một màu (theo nút Màu)</label>
+<div style="display:flex;gap:6px"><button type="button" id="fibDef">Về mặc định</button><button type="button" id="fibOk">Xong</button></div>
+<small style="color:var(--mute)">Áp dụng cho mọi nét Fibo, đồng bộ sang các máy.</small></div></div>
 <div id="pLeg" popover class="pop"><div id="legc"><strong>Chú thích màu</strong><strong class="lgh">Nến</strong><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(152 45% 69%),hsl(152 90% 24%))"></i></span><span>Nến tăng: màu càng đậm thì khối lượng càng lớn</span></div><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(358 81% 74%),hsl(358 100% 48%))"></i></span><span>Nến giảm (đỏ tươi): màu càng đậm thì khối lượng càng lớn</span></div><strong class="lgh">Khối lượng đột biến (gấp nhiều lần trung bình 20 nến, mức chỉnh trong Cài đặt)</strong><div class="lgr"><span><i class="sw" style="background:#8a9099"></i></span><span>Cột xám: đột biến ở nến tăng</span></div><div class="lgr"><span><i class="sw" style="background:#111214"></i></span><span>Cột đen: đột biến ở nến giảm</span></div><div class="lgr"><span><b class="sy" style="color:#ff4f00">▼ 6.8×</b></span><span>Dấu cam trên nến: khối lượng gấp bao nhiêu lần trung bình</span></div><strong class="lgh">Hỗ trợ / Kháng cự</strong><div class="lgr"><span><i class="sw" style="background:#0b8f5a2a;border:1px solid #0b8f5a"></i></span><span>Vùng hỗ trợ (giá đang ở trên vùng)</span></div><div class="lgr"><span><i class="sw" style="background:#d8323f2a;border:1px solid #d8323f"></i></span><span>Vùng kháng cự (giá đang ở dưới vùng). Chỉ hiện vùng chưa bị phá; vùng đã đổi vai hiện theo vai mới</span></div><div class="lgr"><span><b class="sy" style="color:#d8323f">▌◯</b></span><span>Vạch đậm đầu vùng + vòng tròn: nến gốc tạo ra vùng</span></div><div class="lgr"><span><b class="sy"><span style="color:#0b8f5a">●</span><span style="color:#d8323f">●</span></b></span><span>Chấm đặc: râu nến chạm vùng rồi bật lại</span></div><div class="lgr"><span><b class="sy" style="color:#ff9800">○</b></span><span>Chấm cam rỗng: nến đóng cửa nằm trong vùng</span></div><strong class="lgh">Đường và nhãn</strong><div class="lgr"><span><i class="sw" style="background:#2962ff;height:3px"></i></span><span>EMA 20 (xanh dương), EMA 50 tím, VWAP hồng</span></div><div class="lgr"><span><i class="sw" style="background:#ff4f00;height:3px"></i></span><span>POC: mức giá khớp nhiều nhất (Volume Profile)</span></div><div class="lgr"><span><i class="sw" style="background:#0b8f5a;height:12px;width:22px"></i></span><span>Nhãn giá hiện tại (xanh tăng / đỏ giảm) + đồng hồ tới lúc đóng nến</span></div><div class="lgr"><span><i class="sw" style="background:#1d1f22;height:12px;width:22px"></i></span><span>Ô tối: giá tại dòng con trỏ</span></div><div class="lgr"><span><i class="sw" style="background:#ff6d00;height:12px;width:22px"></i></span><span>2 ô cam SL quanh ô giá con trỏ: ô trên = SL lệnh Bán, ô dưới = SL lệnh Mua (cách 1,5 × ATR 14), kèm 2 đường cam mảnh</span></div></div></div>
 <div id="pSync" popover class="pop">
   <div id="syc">
@@ -190,6 +199,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
     <button type="button" id="dH" title="Vẽ đoạn ngang: bấm điểm đầu rồi bấm điểm cuối (giữ cùng mức giá)"><b>─</b><small>Ngang</small></button>
     <button type="button" id="dT" title="Vẽ đường xu hướng: bấm điểm đầu rồi bấm điểm cuối"><b>╱</b><small>Xu hướng</small></button>
     <button type="button" id="dB" title="Vẽ hộp đánh dấu vùng: bấm một góc rồi bấm góc đối diện"><b>▢</b><small>Hộp</small></button>
+    <button type="button" id="dF" title="Fibonacci thoái lui: bấm đỉnh (hoặc đáy) rồi bấm đáy (hoặc đỉnh). Chọn nét Fibo để chỉnh các mức"><b>𝔽</b><small>Fibo</small></button>
     <button type="button" id="dCol" title="Đổi màu nét vẽ đang chọn" disabled><b id="dColI" style="color:#2962ff">●</b><small>Màu</small></button>
     <button type="button" id="dExt" title="Kéo dài đường hoặc hộp đang chọn sang mép phải" disabled><b>↦</b><small>Kéo dài</small></button>
     <button type="button" id="dMag" title="Nam châm: điểm vẽ tự bám vào giá Mở/Cao/Thấp/Đóng của nến gần nhất"><b>⊙</b><small>Nam châm</small></button>
@@ -203,7 +213,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
   </nav>
   <section class="box" id="chartBox">
     <div id="wrap"><canvas id="cv"></canvas><div id="tip"></div>
-      <div id="dBar" hidden><button type="button" id="bCol" title="Đổi màu"><span id="bColI">●</span> Màu</button><button type="button" id="bExt" title="Kéo dài sang phải">↦ Kéo dài</button><button type="button" id="bDel" title="Xóa">🗑 Xóa</button></div>
+      <div id="dBar" hidden><button type="button" id="bCol" title="Đổi màu"><span id="bColI">●</span> Màu</button><button type="button" id="bExt" title="Kéo dài sang phải">↦ Kéo dài</button><button type="button" id="bFib" title="Chỉnh các mức Fibonacci" hidden>⚙ Mức</button><button type="button" id="bRev" title="Đảo chiều Fibonacci (0 ↔ 1)" hidden>⇅ Đảo</button><button type="button" id="bDel" title="Xóa">🗑 Xóa</button></div>
       <div id="lens" hidden><button id="lensX" type="button" aria-label="Đóng">×</button><canvas id="lensCv"></canvas><div id="lensInfo"></div></div>
       <div id="err"><p id="errmsg">Không kết nối được Bitget.</p><p><button id="retry">Thử lại</button> <button id="demo">Xem dữ liệu mẫu</button></p></div>
     </div>
@@ -374,6 +384,10 @@ const TFS = [
   ['1m','1 phút',60e3,'1min','1m'],['3m','3 phút',180e3,'3min','3m'],['5m','5 phút',300e3,'5min','5m'],
   ['15m','15 phút',900e3,'15min','15m'],['30m','30 phút',1800e3,'30min','30m'],['1H','1 giờ',3600e3,'1h','1H'],
   ['4H','4 giờ',14400e3,'4h','4H'],['12H','12 giờ',43200e3,'12h','12H'],['1D','1 ngày',86400e3,'1day','1D'],['1W','1 tuần',604800e3,'1week','1W']];
+// Fibonacci: mức mặc định, các mức có sẵn để chọn, màu từng mức
+const FIB_DEF = [0, .236, .382, .5, .618, .786, 1, 1.618, 2.618], FIB_ALL = [0, .236, .382, .5, .618, .65, .705, .786, 1, 1.272, 1.414, 1.618, 2, 2.618, 3.618, 4.236];
+const FIBK = [0, .236, .382, .5, .618, .786, 1, 1.618, 2.618, .65, .705, 1.272, 1.414, 2, 3.618, 4.236];
+const FIBC = ['#787b86', '#f23645', '#ff9800', '#4caf50', '#089981', '#00bcd4', '#787b86', '#2962ff', '#9c27b0', '#e91e63', '#795548', '#3f51b5', '#009688', '#673ab7', '#f44336', '#607d8b'];
 const IND = [['ema20','EMA 20'],['ema50','EMA 50'],['bb','Bollinger Bands'],['vwap','VWAP'],['vp','Volume Profile'],['macd','MACD'],['rsi','RSI'],['sr','Hỗ trợ / Kháng cự']];
 const st = {ex:'bitget', sym:'XAUTUSDT', subK:1, mkt:'spot', cnt:120, wmode:'lin', k:3, tf:'1m', vpMode:'all', vpRows:48, vpVA:70, vpR:null};
 try { Object.assign(st, JSON.parse(localStorage.getItem('xautvol') || '{}')); } catch (e) {}
@@ -931,7 +945,7 @@ $('tfs').onclick = e => { const b = e.target.closest('button'); if (!b || b.data
 $('tools').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) $(b.dataset.t).click(); };
 setInterval(() => { for (const b of $('tools').querySelectorAll('button[data-t]')) { const t = $(b.dataset.t); b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') === 'true' || (b.dataset.t === 'wide' && (isPhone() ? document.body.classList.contains('mside') : !!st.wide))); if (b.dataset.t === 'auto' || b.dataset.t === 'live') b.disabled = t.hidden; } }, 300);
 for (const p of document.querySelectorAll('.pop')) p.addEventListener('toggle', e => {
-  if (e.newState !== 'open') return; const btn = document.querySelector(`[popovertarget="${p.id}"]`), r = btn.getBoundingClientRect();
+  if (e.newState !== 'open') return; const btn = document.querySelector(`[popovertarget="${p.id}"]`) || (p.id === 'pFib' && $('bFib')); if (!btn) return; const r = btn.getBoundingClientRect();
   p.style.top = r.bottom + 4 + 'px'; p.style.left = Math.max(4, Math.min(innerWidth - p.offsetWidth - 4, r.left)) + 'px';
 });
 // Bấm nút vẽ / chọn khoảng thì đóng bảng chọn để thao tác trên biểu đồ
@@ -1560,7 +1574,7 @@ function draw() {
   }
   // Đường ngang và đường xu hướng tự vẽ (nét liền mảnh)
   dHits = []; const dTags = [];
-  const dl = dList().slice(); if (dMode && dPend && dPend.b) dl.push({type: {h: 'hs', t: 't', b: 'box'}[dMode], a: dPend.a, b: dPend.b, prev: true});
+  const dl = dList().slice(); if (dMode && dPend && dPend.b) dl.push({type: {h: 'hs', t: 't', b: 'box', f: 'fib'}[dMode], a: dPend.a, b: dPend.b, prev: true});
   dl.forEach((d, k) => {
     const on = k === dSel, col = d.c || '#2962ff';
     ctx.strokeStyle = col; ctx.lineWidth = on ? 2 : 1.2; ctx.setLineDash([]); ctx.beginPath();
@@ -1576,6 +1590,24 @@ function draw() {
       // Nút giữa cạnh: kéo cạnh trái/phải chỉ đổi bề ngang, kéo cạnh trên/dưới chỉ đổi chiều cao
       if (on) { const xl = Math.min(X1, X2), xr = Math.max(X1, X2), ym = (T + B) / 2, xm = (xl + xr) / 2;
         for (const [hx, hy] of [[xl, ym], [xr, ym], [xm, T], [xm, B]]) { ctx.fillStyle = dark ? '#1d1f22' : '#fff'; ctx.fillRect(hx - 4.5, hy - 4.5, 9, 9); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.strokeRect(hx - 4.5, hy - 4.5, 9, 9); } }
+      return;
+    }
+    if (d.type === 'fib') {
+      // Fibonacci thoái lui: mức 1 ở điểm đầu, mức 0 ở điểm cuối (như TradingView)
+      const X1 = xAtT(d.a.t), Y1 = py(d.a.p), X2 = xAtT(d.b.t), Y2 = py(d.b.p), L = Math.min(X1, X2), R = d.ext ? x0 + plotW : Math.max(X1, X2);
+      const lv = fibLv().slice().sort((u, v) => u - v), pAt = r => d.b.p + (d.a.p - d.b.p) * r;
+      ctx.lineWidth = on ? 1 : .6; ctx.strokeStyle = col; ctx.globalAlpha = .5; ctx.beginPath(); ctx.moveTo(X1, Y1); ctx.lineTo(X2, Y2); ctx.stroke(); ctx.globalAlpha = 1;
+      lv.forEach((r, i) => {
+        const y = Math.round(py(pAt(r))) + .5, c = st.fibOne ? col : FIBC[FIBK.indexOf(r) >= 0 ? FIBK.indexOf(r) : i % FIBC.length];
+        if (st.fibFill && i + 1 < lv.length) { const y2 = py(pAt(lv[i + 1])); ctx.fillStyle = c + '1a'; ctx.fillRect(L, Math.min(y, y2), R - L, Math.abs(y2 - y)); }
+        ctx.strokeStyle = c; ctx.lineWidth = on ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke();
+        ctx.fillStyle = c; ctx.font = '11px Geist,system-ui,sans-serif'; const lab = String(+r.toFixed(3)) + (st.fibPx !== false ? ` (${fmtP(pAt(r))})` : ''), tw = ctx.measureText(lab).width;
+        if (L - x0 > tw + 8) { ctx.textAlign = 'right'; ctx.fillText(lab, L - 4, y); ctx.textAlign = 'left'; } else ctx.fillText(lab, L + 4, y - 7); ctx.font = F;
+        if (!d.prev) dHits.push({k, h: true, y, L, R});
+      });
+      if (!d.prev) dHits.push({k, x1: X1, y1: Y1, x2: X2, y2: Y2, ex: X2, ey: Y2});
+      if (on || d.prev) for (const [hx, hy] of [[X1, Y1], [X2, Y2]]) { ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fillStyle = dark ? '#1d1f22' : '#fff'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (on) { dTags.push({y: Math.round(Y1) + .5, p: d.a.p, on, c: col}); dTags.push({y: Math.round(Y2) + .5, p: d.b.p, on, c: col}); }
       return;
     }
     if (d.type === 'h') {
@@ -1596,11 +1628,11 @@ function draw() {
   // Thanh chỉnh sửa nhỏ cạnh nét vẽ / vùng đang chọn
   { let ax = null, ay = null, kind = null;
     const hd = dSel >= 0 && dHits.find(q => q.k === dSel);
-    if (hd) { kind = dList()[dSel].type; if (hd.box) { ax = hd.L; ay = hd.T; } else if (hd.h) { ax = mouse ? mouse.x : x0 + plotW / 2; ay = hd.y; } else { ax = Math.min(hd.x1, hd.x2); ay = Math.min(hd.y1, hd.y2); } }
+    if (hd) { kind = dList()[dSel].type; if (kind === 'fib') { const d = dList()[dSel]; ax = Math.min(xAtT(d.a.t), xAtT(d.b.t)); ay = Math.min(py(d.a.p), py(d.b.p)); } else if (hd.box) { ax = hd.L; ay = hd.T; } else if (hd.h) { ax = mouse ? mouse.x : x0 + plotW / 2; ay = hd.y; } else { ax = Math.min(hd.x1, hd.x2); ay = Math.min(hd.y1, hd.y2); } }
     else if (srSel != null) { const z = srHits.find(q => typeof srSel === 'number' ? q.it.man && q.it.k === srSel : !q.it.man && Math.abs(q.it.p - srSel.auto) < 1e-9); if (z) { kind = 'sr'; ax = Math.max(z.xs, x0 + 4); ay = z.y1; } }
     const bar = $('dBar');
     if (kind && !dDrag && !srdrag) {
-      bar.hidden = false; $('bCol').hidden = kind === 'sr'; $('bExt').hidden = kind === 'sr' || kind === 'h';
+      bar.hidden = false; $('bCol').hidden = kind === 'sr'; $('bExt').hidden = kind === 'sr' || kind === 'h'; $('bFib').hidden = $('bRev').hidden = kind !== 'fib';
       const d = dList()[dSel]; if (d) { $('bColI').style.color = d.c || '#2962ff'; $('bExt').setAttribute('aria-pressed', !!d.ext); }
       $('bDel').textContent = kind === 'sr' && typeof srSel !== 'number' ? '🗑 Ẩn vùng' : '🗑 Xóa';
       const bw = bar.offsetWidth || 200; bar.style.left = Math.max(x0, Math.min(x0 + plotW - bw, ax)) + 'px'; bar.style.top = Math.max(4, ay - 44) + 'px';
@@ -1826,7 +1858,7 @@ wrap.addEventListener('pointerdown', e => {
     const q = snapAt(xv, yv);
     if (!dPend) { dPend = {a: q}; draw(); return; }
     if (dMode === 'h') q.p = dPend.a.p;   // đoạn ngang: điểm cuối giữ cùng mức giá với điểm đầu
-    dList().push({type: {h: 'hs', t: 't', b: 'box'}[dMode], a: dPend.a, b: q, ext: false}); dSel = dList().length - 1; dPend = null; dMode = null; save(); dUI(); draw(); return;
+    dList().push({type: {h: 'hs', t: 't', b: 'box', f: 'fib'}[dMode], a: dPend.a, b: q, ext: false}); dSel = dList().length - 1; dPend = null; dMode = null; save(); dUI(); draw(); return;
   }
   if (inPrice) { const h = dHit(xv, yv); if (h) { dSel = h.k; srSel = null; const d = dList()[h.k]; dDrag = {k: h.k, part: h.part, x: xv, y: yv, o: JSON.parse(JSON.stringify(d))}; lockAll(); dUI(); draw(); return; } }
   if (dSel >= 0 || srSel != null) { dSel = -1; srSel = null; dUI(); draw(); }
@@ -2128,7 +2160,7 @@ function dHit(x, y) {
       if ((near || (ins && h.k === dSel)) && !best) best = {k: h.k, part: 'line', d: 9};
       continue;
     }
-    if (h.h) { const d = Math.abs(h.y - y); if (d <= 5 && x < axisX && (!best || d < best.d)) best = {k: h.k, part: 'line', d}; continue; }
+    if (h.h) { const d = Math.abs(h.y - y); if (d <= 5 && x < axisX && (h.L == null || (x >= h.L - 4 && x <= h.R + 4)) && (!best || d < best.d)) best = {k: h.k, part: 'line', d}; continue; }
     for (const [p, hx, hy] of [['a', h.x1, h.y1], ['b', h.x2, h.y2]]) { const d = Math.hypot(hx - x, hy - y); if (d <= 8 && (!best || d < best.d)) best = {k: h.k, part: p, d}; }
     const vx = h.ex - h.x1, vy = h.ey - h.y1, L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((x - h.x1) * vx + (y - h.y1) * vy) / L2));
     const d = Math.hypot(h.x1 + u * vx - x, h.y1 + u * vy - y); if (d <= 5 && (!best || d + 3 < best.d)) best = {k: h.k, part: 'line', d: d + 3};
@@ -2136,12 +2168,32 @@ function dHit(x, y) {
   return best;
 }
 function dUI() {
-  $('dH').setAttribute('aria-pressed', dMode === 'h'); $('dB').setAttribute('aria-pressed', dMode === 'b'); $('dT').setAttribute('aria-pressed', dMode === 't'); $('dMag').setAttribute('aria-pressed', !!st.dMag);
+  $('dH').setAttribute('aria-pressed', dMode === 'h'); $('dB').setAttribute('aria-pressed', dMode === 'b'); $('dT').setAttribute('aria-pressed', dMode === 't'); $('dF').setAttribute('aria-pressed', dMode === 'f'); $('dMag').setAttribute('aria-pressed', !!st.dMag);
   const d = dList()[dSel]; $('dExt').disabled = !(d && d.type !== 'h'); $('dCol').disabled = !d; $('dColI').style.color = d && d.c || '#2962ff'; $('dExt').setAttribute('aria-pressed', !!(d && d.ext));
 }
 $('dH').onclick = () => { dMode = dMode === 'h' ? null : 'h'; dPend = null; dUI(); draw(); };
 $('dT').onclick = () => { dMode = dMode === 't' ? null : 't'; dPend = null; dUI(); draw(); };
 $('dB').onclick = () => { dMode = dMode === 'b' ? null : 'b'; dPend = null; dUI(); draw(); };
+$('dF').onclick = () => { dMode = dMode === 'f' ? null : 'f'; dPend = null; dUI(); draw(); };
+// Fibonacci: các mức tùy chỉnh (chung cho mọi nét Fibo)
+function fibLv() { return Array.isArray(st.fibLv) && st.fibLv.length ? st.fibLv : FIB_DEF; }
+function fibUI() {
+  const cur = fibLv(), all = [...new Set([...FIB_ALL, ...cur])].sort((a, b) => a - b);
+  $('fibLv').innerHTML = all.map(r => `<label><input type="checkbox" data-r="${r}"${cur.includes(r) ? ' checked' : ''}> ${r}</label>`).join('');
+  $('fibPx').checked = st.fibPx !== false; $('fibFill').checked = !!st.fibFill; $('fibOne').checked = !!st.fibOne;
+}
+$('pFib').addEventListener('change', e => {
+  if (e.target.dataset.r != null) { const r = +e.target.dataset.r, cur = fibLv().slice(), i = cur.indexOf(r); if (e.target.checked && i < 0) cur.push(r); if (!e.target.checked && i >= 0) cur.splice(i, 1); st.fibLv = cur.sort((a, b) => a - b); }
+  else if (e.target.id === 'fibAdd') { const add = e.target.value.split(/[,; ]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => isFinite(x) && x >= -5 && x <= 10); st.fibLv = [...new Set([...fibLv(), ...add])].sort((a, b) => a - b); e.target.value = ''; fibUI(); }
+  else if (e.target.id === 'fibPx') st.fibPx = e.target.checked;
+  else if (e.target.id === 'fibFill') st.fibFill = e.target.checked;
+  else if (e.target.id === 'fibOne') st.fibOne = e.target.checked;
+  save(); draw();
+});
+$('fibDef').onclick = () => { st.fibLv = FIB_DEF.slice(); st.fibPx = true; st.fibFill = false; st.fibOne = false; save(); fibUI(); draw(); };
+$('fibOk').onclick = () => $('pFib').hidePopover();
+$('bFib').onclick = () => { fibUI(); $('pFib').showPopover(); };
+$('bRev').onclick = () => { const d = dList()[dSel]; if (d && d.type === 'fib') { [d.a, d.b] = [d.b, d.a]; save(); draw(); } };
 const DCOLS = ['#2962ff', '#a3a8b0', '#d8323f', '#0b8f5a', '#ff9800', '#8e44ad', '#111214'];
 $('dCol').onclick = () => { const d = dList()[dSel]; if (!d) return; d.c = DCOLS[(DCOLS.indexOf(d.c || DCOLS[0]) + 1) % DCOLS.length]; save(); dUI(); draw(); };
 $('dBar').addEventListener('pointerdown', e => e.stopPropagation());
