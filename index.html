@@ -156,6 +156,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
     <label>Số nến <select id="cnt"><option>60</option><option selected>120</option><option>240</option><option>480</option><option>960</option><option>1920</option><option>3840</option></select></label>
     <label>Độ rộng nến <select id="wmode"><option value="lin">Tỉ lệ thẳng với khối lượng</option><option value="sqrt">Căn bậc hai (dịu hơn)</option></select></label>
     <label>Đột biến khi ≥ <select id="k"><option value="2">2×</option><option value="2.5">2,5×</option><option value="3" selected>3×</option><option value="4">4×</option><option value="5">5×</option></select> TB 20 nến</label>
+    <label>ER so với trung bình <select id="erN"><option value="20">20 nến</option><option value="50">50 nến</option><option value="100">100 nến</option><option value="200">200 nến</option></select></label>
     <label>Độ nhạy ER <select id="erLv"><option value="nhay">Nhạy (nhiều dấu)</option><option value="vua">Vừa</option><option value="chat">Chặt (chỉ dấu rõ)</option></select></label>
   </div>
 </div>
@@ -168,7 +169,7 @@ body.mside aside{display:flex;position:fixed;z-index:30;right:0;top:var(--hh,48p
 <label><input type="checkbox" id="fibOne"> Một màu (theo nút Màu)</label>
 <div style="display:flex;gap:6px"><button type="button" id="fibDef">Về mặc định</button><button type="button" id="fibOk">Xong</button></div>
 <small style="color:var(--mute)">Áp dụng cho mọi nét Fibo, đồng bộ sang các máy.</small></div></div>
-<div id="pLeg" popover class="pop"><div id="legc"><strong>Chú thích màu</strong><strong class="lgh">Nến</strong><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(152 45% 69%),hsl(152 90% 24%))"></i></span><span>Nến tăng: màu càng đậm thì khối lượng càng lớn</span></div><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(358 81% 74%),hsl(358 100% 48%))"></i></span><span>Nến giảm (đỏ tươi): màu càng đậm thì khối lượng càng lớn</span></div><strong class="lgh">Khối lượng đột biến (gấp nhiều lần trung bình 20 nến, mức chỉnh trong Cài đặt)</strong><div class="lgr"><span><i class="sw" style="background:#8a9099"></i></span><span>Cột xám: đột biến ở nến tăng</span></div><div class="lgr"><span><i class="sw" style="background:#111214"></i></span><span>Cột đen: đột biến ở nến giảm</span></div><div class="lgr"><span><b class="sy" style="color:#ff4f00">▼ 6.8×</b></span><span>Dấu cam trên nến: khối lượng gấp bao nhiêu lần trung bình</span></div><strong class="lgh">Hỗ trợ / Kháng cự</strong><div class="lgr"><span><i class="sw" style="background:#0b8f5a2a;border:1px solid #0b8f5a"></i></span><span>Vùng hỗ trợ (giá đang ở trên vùng)</span></div><div class="lgr"><span><i class="sw" style="background:#d8323f2a;border:1px solid #d8323f"></i></span><span>Vùng kháng cự (giá đang ở dưới vùng). Chỉ hiện vùng chưa bị phá; vùng đã đổi vai hiện theo vai mới</span></div><div class="lgr"><span><b class="sy" style="color:#d8323f">▌◯</b></span><span>Vạch đậm đầu vùng + vòng tròn: nến gốc tạo ra vùng</span></div><div class="lgr"><span><b class="sy"><span style="color:#0b8f5a">●</span><span style="color:#d8323f">●</span></b></span><span>Chấm đặc: râu nến chạm vùng rồi bật lại</span></div><div class="lgr"><span><b class="sy" style="color:#ff9800">○</b></span><span>Chấm cam rỗng: nến đóng cửa nằm trong vùng</span></div><strong class="lgh">ER: Nỗ lực (khối lượng) / Kết quả (thân nến)</strong><div class="lgr"><span><b class="sy" style="color:#6a1b9a">▼ ER−</b></span><span>Nỗ lực lớn, kết quả ít: khối lượng cao nhưng thân nhỏ hoặc râu dài. Hai bên đang tranh chấp</span></div><div class="lgr"><span><i class="sw" style="background:#69f0ae"></i></span><span>Nền xanh nhẹ, hụt cung: khối lượng ít mà giá tăng rõ</span></div><div class="lgr"><span><i class="sw" style="background:#ffcc80"></i></span><span>Nền cam nhẹ, hụt cầu: khối lượng ít mà giá giảm rõ</span></div><div class="lgr"><span><i class="sw" style="background:#8e24aa30;border:1px solid #8e24aa"></i></span><span>Vùng tím: đang tranh chấp, chưa bên nào thắng</span></div><div class="lgr"><span><i class="sw" style="background:#00897b30;border:1px solid #00897b"></i></span><span>Vùng xanh ngọc: giá đã thoát lên, bên mua thắng</span></div><div class="lgr"><span><i class="sw" style="background:#c2185b30;border:1px solid #c2185b"></i></span><span>Vùng hồng: giá đã thoát xuống, bên bán thắng</span></div><strong class="lgh">Đường và nhãn</strong><div class="lgr"><span><i class="sw" style="background:#2962ff;height:3px"></i></span><span>EMA 20 (xanh dương), EMA 50 tím, VWAP hồng</span></div><div class="lgr"><span><i class="sw" style="background:#ff4f00;height:3px"></i></span><span>POC: mức giá khớp nhiều nhất (Volume Profile)</span></div><div class="lgr"><span><i class="sw" style="background:#0b8f5a;height:12px;width:22px"></i></span><span>Nhãn giá hiện tại (xanh tăng / đỏ giảm) + đồng hồ tới lúc đóng nến</span></div><div class="lgr"><span><i class="sw" style="background:#1d1f22;height:12px;width:22px"></i></span><span>Ô tối: giá tại dòng con trỏ</span></div><div class="lgr"><span><i class="sw" style="background:#ff6d00;height:12px;width:22px"></i></span><span>2 ô cam SL quanh ô giá con trỏ: ô trên = SL lệnh Bán, ô dưới = SL lệnh Mua (cách 1,5 × ATR 14), kèm 2 đường cam mảnh</span></div></div></div>
+<div id="pLeg" popover class="pop"><div id="legc"><strong>Chú thích màu</strong><strong class="lgh">Nến</strong><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(152 45% 69%),hsl(152 90% 24%))"></i></span><span>Nến tăng: màu càng đậm thì khối lượng càng lớn</span></div><div class="lgr"><span><i class="sw" style="background:linear-gradient(90deg,hsl(358 81% 74%),hsl(358 100% 48%))"></i></span><span>Nến giảm (đỏ tươi): màu càng đậm thì khối lượng càng lớn</span></div><strong class="lgh">Khối lượng đột biến (gấp nhiều lần trung bình 20 nến, mức chỉnh trong Cài đặt)</strong><div class="lgr"><span><i class="sw" style="background:#8a9099"></i></span><span>Cột xám: đột biến ở nến tăng</span></div><div class="lgr"><span><i class="sw" style="background:#111214"></i></span><span>Cột đen: đột biến ở nến giảm</span></div><div class="lgr"><span><b class="sy" style="color:#ff4f00">▼ 6.8×</b></span><span>Dấu cam trên nến: khối lượng gấp bao nhiêu lần trung bình</span></div><strong class="lgh">Hỗ trợ / Kháng cự</strong><div class="lgr"><span><i class="sw" style="background:#0b8f5a2a;border:1px solid #0b8f5a"></i></span><span>Vùng hỗ trợ (giá đang ở trên vùng)</span></div><div class="lgr"><span><i class="sw" style="background:#d8323f2a;border:1px solid #d8323f"></i></span><span>Vùng kháng cự (giá đang ở dưới vùng). Chỉ hiện vùng chưa bị phá; vùng đã đổi vai hiện theo vai mới</span></div><div class="lgr"><span><b class="sy" style="color:#d8323f">▌◯</b></span><span>Vạch đậm đầu vùng + vòng tròn: nến gốc tạo ra vùng</span></div><div class="lgr"><span><b class="sy"><span style="color:#0b8f5a">●</span><span style="color:#d8323f">●</span></b></span><span>Chấm đặc: râu nến chạm vùng rồi bật lại</span></div><div class="lgr"><span><b class="sy" style="color:#ff9800">○</b></span><span>Chấm cam rỗng: nến đóng cửa nằm trong vùng</span></div><strong class="lgh">ER: Nỗ lực (khối lượng) / Kết quả (thân nến), so với trung bình 100 nến, đổi được trong Cài đặt</strong><div class="lgr"><span><b class="sy" style="color:#6a1b9a">▼ ER−</b></span><span>Nỗ lực lớn, kết quả ít: khối lượng cao nhưng thân nhỏ hoặc râu dài. Hai bên đang tranh chấp</span></div><div class="lgr"><span><i class="sw" style="background:#69f0ae"></i></span><span>Nền xanh nhẹ, hụt cung: khối lượng ít mà giá tăng rõ</span></div><div class="lgr"><span><i class="sw" style="background:#ffcc80"></i></span><span>Nền cam nhẹ, hụt cầu: khối lượng ít mà giá giảm rõ</span></div><div class="lgr"><span><i class="sw" style="background:#8e24aa30;border:1px solid #8e24aa"></i></span><span>Vùng tím: đang tranh chấp, chưa bên nào thắng</span></div><div class="lgr"><span><i class="sw" style="background:#00897b30;border:1px solid #00897b"></i></span><span>Vùng xanh ngọc: giá đã thoát lên, bên mua thắng</span></div><div class="lgr"><span><i class="sw" style="background:#c2185b30;border:1px solid #c2185b"></i></span><span>Vùng hồng: giá đã thoát xuống, bên bán thắng</span></div><strong class="lgh">Đường và nhãn</strong><div class="lgr"><span><i class="sw" style="background:#2962ff;height:3px"></i></span><span>EMA 20 (xanh dương), EMA 50 tím, VWAP hồng</span></div><div class="lgr"><span><i class="sw" style="background:#ff4f00;height:3px"></i></span><span>POC: mức giá khớp nhiều nhất (Volume Profile)</span></div><div class="lgr"><span><i class="sw" style="background:#0b8f5a;height:12px;width:22px"></i></span><span>Nhãn giá hiện tại (xanh tăng / đỏ giảm) + đồng hồ tới lúc đóng nến</span></div><div class="lgr"><span><i class="sw" style="background:#1d1f22;height:12px;width:22px"></i></span><span>Ô tối: giá tại dòng con trỏ</span></div><div class="lgr"><span><i class="sw" style="background:#ff6d00;height:12px;width:22px"></i></span><span>2 ô cam SL quanh ô giá con trỏ: ô trên = SL lệnh Bán, ô dưới = SL lệnh Mua (cách 1,5 × ATR 14), kèm 2 đường cam mảnh</span></div></div></div>
 <div id="pSync" popover class="pop">
   <div id="syc">
     <strong>Đồng bộ giữa các máy</strong>
@@ -390,16 +391,17 @@ const FIB_DEF = [0, .236, .382, .5, .618, .786, 1, 1.618, 2.618], FIB_ALL = [0, 
 const FIBK = [0, .236, .382, .5, .618, .786, 1, 1.618, 2.618, .65, .705, 1.272, 1.414, 2, 3.618, 4.236];
 const FIBC = ['#787b86', '#f23645', '#ff9800', '#4caf50', '#089981', '#00bcd4', '#787b86', '#2962ff', '#9c27b0', '#e91e63', '#795548', '#3f51b5', '#009688', '#673ab7', '#f44336', '#607d8b'];
 const IND = [['ema20','EMA 20'],['ema50','EMA 50'],['bb','Bollinger Bands'],['vwap','VWAP'],['vp','Volume Profile'],['macd','MACD'],['rsi','RSI'],['sr','Hỗ trợ / Kháng cự'],['er','ER: Nỗ lực / Kết quả']];
-// ER (nỗ lực / kết quả): ngưỡng nỗ lực lớn (hi) và nỗ lực ít (lo), tính theo số lần trung bình 20 nến trước
+// ER (nỗ lực / kết quả): ngưỡng nỗ lực lớn (hi) và nỗ lực ít (lo), tính theo số lần trung bình của st.erN nến trước
 const ER_LV = {nhay: {hi: 1.2, lo: 1}, vua: {hi: 1.5, lo: .8}, chat: {hi: 2, lo: .6}};
-const st = {erLv:'vua', ex:'bitget', sym:'XAUTUSDT', subK:1, mkt:'spot', cnt:120, wmode:'lin', k:3, tf:'1m', vpMode:'all', vpRows:48, vpVA:70, vpR:null};
+const st = {erLv:'vua', erN:100, ex:'bitget', sym:'XAUTUSDT', subK:1, mkt:'spot', cnt:120, wmode:'lin', k:3, tf:'1m', vpMode:'all', vpRows:48, vpVA:70, vpR:null};
 try { Object.assign(st, JSON.parse(localStorage.getItem('xautvol') || '{}')); } catch (e) {}
 SYM = String(st.sym || 'XAUTUSDT').toUpperCase();
 st.srMan = st.srMan && typeof st.srMan === 'object' ? st.srMan : {}; if (st.srAuto == null) st.srAuto = true;
 if (!st.srOn1) { st.srOn1 = 1; if (st.ind) st.ind.sr = true; st.srAuto = true; }
 if (!ER_LV[st.erLv]) st.erLv = 'vua';
 st.ind = Object.assign({er: true, sr: true, ema20:true, ema50:false, bb:false, vwap:false, vp:true, macd:true, rsi:false}, st.ind);
-for (const id of ['erLv','mkt','cnt','wmode','k','vpMode','vpRows','vpVA']) $(id).value = String(st[id]);
+if (![20, 50, 100, 200].includes(+st.erN)) st.erN = 100;
+for (const id of ['erLv','erN','mkt','cnt','wmode','k','vpMode','vpRows','vpVA']) $(id).value = String(st[id]);
 const tfOf = () => TFS.find(t => t[0] === st.tf) || TFS[0];
 $('tfs').innerHTML = TFS.map(t => `<button type="button" data-tf="${t[0]}" title="${t[1]}">${t[0]}</button>`).join('');
 function mktUI() { const f = st.mkt !== 'spot' && st.ex !== 'vn' && st.ex !== 'intl'; $('mktTag').title = st.ex === 'intl' ? 'Bấm để nhập/đổi mã API Twelve Data' : ''; $('mktTag').textContent = st.ex === 'intl' ? 'Quốc tế · ' + (INTL_NAMES[SYM] || SYM) + (tdNote ? ' · qua ' + tdNote : '') + (tdNoVol ? ' · không có KL, độ rộng nến theo biên độ giá' : '') + (st.tdKey ? '' : ' · bấm để nhập mã API') : st.ex === 'vn' ? (vnDer() ? 'Phái sinh · điểm' : VN_IDX.has(SYM) ? 'Chỉ số · HOSE/HNX/UPCoM' : 'Cổ phiếu · giá nghìn đồng') : (f ? 'Hợp đồng USDT · ' : 'Spot · ') + EX().name; $('mktTag').className = f ? 'fut' : ''; $('symName').textContent = SYM; favUI(); if (window.tabsUI) tabsUI(); }
@@ -1140,7 +1142,7 @@ function calcSpikes() {
   calcInd();
 }
 
-// ER = kết quả / nỗ lực. Nỗ lực = khối lượng so với TB 20 nến trước; kết quả = thân nến so với thân TB 20 nến trước.
+// ER = kết quả / nỗ lực. Nỗ lực = khối lượng, kết quả = thân nến, đều so với trung bình st.erN nến trước (mặc định 100; chưa đủ thì dùng số nến đã có, ít nhất 20).
 // ER−: nỗ lực lớn mà giá đi được ít (thân nhỏ, hoặc bị đẩy ngược thành râu dài) => hai bên đang tranh chấp, đấu giá thật.
 // ER+: nỗ lực ít mà giá đi rõ. Nến tăng = hụt cung (ít người bán cản), nến giảm = hụt cầu (ít người mua đỡ).
 let erZones = [];
@@ -1149,15 +1151,16 @@ function calcER() {
   const n = bars.length, {hi, lo} = ER_LV[st.erLv] || ER_LV.vua;
   erZones = [];
   const closed = n && bars[n - 1].t + tfOf()[2] > Date.now() + clockOff ? n - 1 : n;   // nến đang chạy chưa đủ khối lượng, chưa xét
-  let sum = 0;
+  const N = +st.erN; let sum = 0, sumV = 0;
   for (let i = 0; i < n; i++) {
-    const b = bars[i], body = Math.abs(b.c - b.o), avg = i >= 20 ? sum / 20 : 0;
+    const b = bars[i], body = Math.abs(b.c - b.o), m = Math.min(i, N), avg = i >= 20 ? sum / m : 0;
+    b.eff = i >= 20 && sumV > 0 ? b.v / (sumV / m) : 0;
     b.er = 0; b.erRun = i >= closed; b.res = avg > 0 ? body / avg : null;
-    sum += body; if (i >= 20) { const o = bars[i - 20]; sum -= Math.abs(o.c - o.o); }
+    sum += body; sumV += b.v; if (i >= N) { const o = bars[i - N]; sum -= Math.abs(o.c - o.o); sumV -= o.v; }
     if (b.res == null || i >= closed || erOff()) continue;
     const share = b.h > b.l ? body / (b.h - b.l) : 1;
-    if (b.mult >= hi && b.h > b.l && (b.res <= Math.min(1, b.mult / 2) || (share <= .35 && b.res <= 1.5))) b.er = -1;
-    else if (b.mult > 0 && b.mult <= lo && b.res >= 1.5 && share >= .6) b.er = 1;
+    if (b.eff >= hi && b.h > b.l && (b.res <= Math.min(1, b.eff / 2) || (share <= .35 && b.res <= 1.5))) b.er = -1;
+    else if (b.eff > 0 && b.eff <= lo && b.res >= 1.5 && share >= .6) b.er = 1;
   }
   // Vùng tranh chấp = biên độ nến ER−; các nến ER− gần nhau và chồng giá thì gộp làm một
   const zs = [];
@@ -1166,8 +1169,8 @@ function calcER() {
     let rg = 0; for (let j = i - 20; j < i; j++) rg += (bars[j].h - bars[j].l) / 20;
     const z = zs.findLast(z => i - z.last <= 20 && Math.min(z.top, b.h) - Math.max(z.bot, b.l) >= .3 * Math.min(z.top - z.bot, b.h - b.l)
       && Math.max(z.top, b.h) - Math.min(z.bot, b.l) <= Math.max(4 * rg, z.top - z.bot, b.h - b.l));
-    if (z) { z.top = Math.max(z.top, b.h); z.bot = Math.min(z.bot, b.l); z.last = i; z.n++; z.eff += b.mult; }
-    else zs.push({top: b.h, bot: b.l, from: i, last: i, n: 1, eff: b.mult});
+    if (z) { z.top = Math.max(z.top, b.h); z.bot = Math.min(z.bot, b.l); z.last = i; z.n++; }
+    else zs.push({top: b.h, bot: b.l, from: i, last: i, n: 1});
   }
   // Bên thắng: 2 nến đóng cửa liên tiếp ra khỏi vùng. Sau đó 2 nến đóng cửa xuyên sang phía kia thì vùng hết hiệu lực
   for (const z of zs) {
@@ -1887,7 +1890,7 @@ function side() {
     if (s1) rows.push(['Hỗ trợ gần nhất', fmtP(s1.p) + (s1.flipped ? ' (đã đảo vai)' : '')]);
   }
   if (st.ind.er && !erOff()) {
-    if (last.res != null && last.mult) rows.push(['Nỗ lực / Kết quả', `${last.mult.toFixed(1)}× / ${last.res.toFixed(1)}×`]);
+    if (last.res != null && last.eff) rows.push([`ER ${st.erN} nến`, `nỗ lực ${last.eff.toFixed(1)}×, kết quả ${last.res.toFixed(1)}×`]);
     const z = erZones[0];
     if (z) rows.push(['Vùng tranh chấp gần nhất', `${fmtP(z.bot)} – ${fmtP(z.top)}`], ['Kết quả đấu giá', `${ER_WIN[z.win]} (${z.n} nến ER−)`]);
     // Trùng với công cụ khác đang bật thì vùng đáng tin hơn
@@ -2124,7 +2127,7 @@ wrap.addEventListener('pointermove', e => {
     const b = l.b, up = b.c >= b.o;
     tip.innerHTML = '';
     const lines = [fmtDT(b.t), `O ${fmtP(b.o)}  H ${fmtP(b.h)}`, `L ${fmtP(b.l)}  C ${fmtP(b.c)}`, `KL ${fmtV(b.v)} ${base()}`, b.mult ? `${b.mult.toFixed(2)}× TB 20 nến` : '',
-      st.ind.er && b.res != null && b.mult && !erOff() ? `Nỗ lực ${b.mult.toFixed(1)}× · Kết quả ${b.res.toFixed(1)}× · ${erName(b)}` : '',
+      st.ind.er && b.res != null && b.eff && !erOff() ? `ER ${st.erN} nến: Nỗ lực ${b.eff.toFixed(1)}× · Kết quả ${b.res.toFixed(1)}× · ${erName(b)}` : '',
       st.ind.ema20 && b.ema20 != null ? `EMA20 ${fmtP(b.ema20)}` : '', st.ind.ema50 && b.ema50 != null ? `EMA50 ${fmtP(b.ema50)}` : '',
       st.ind.bb && b.bbU != null ? `BB ${fmtP(b.bbL)} – ${fmtP(b.bbU)}` : '', st.ind.vwap && b.vwap != null ? `VWAP ${fmtP(b.vwap)}` : '',
       st.ind.macd && b.hist != null ? `MACD ${fmtS(b.macd)} · Sig ${fmtS(b.sig)} · Hist ${fmtS(b.hist)}` : '', st.ind.rsi && b.rsi != null ? `RSI ${b.rsi.toFixed(1)}` : ''];
@@ -2160,6 +2163,7 @@ addEventListener('keydown', e => {
 $('mkt').onchange = e => { st.mkt = e.target.value; save(); mktUI(); connect(); };
 $('cnt').onchange = e => { st.cnt = +e.target.value; save(); if (bars.length < st.cnt) loadOlder(); draw(); };
 $('wmode').onchange = e => { st.wmode = e.target.value; save(); draw(); };
+$('erN').onchange = e => { st.erN = +e.target.value; save(); calcER(); draw(); side(); };
 $('erLv').onchange = e => { st.erLv = e.target.value; save(); calcER(); draw(); side(); };
 $('k').onchange = e => { st.k = +e.target.value; save(); draw(); side(); };
 function vpOn() { if (!st.ind.vp) { st.ind.vp = true; $('i-vp').checked = true; save(); } }
