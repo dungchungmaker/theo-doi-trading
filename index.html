@@ -1104,6 +1104,35 @@ function schedule() {
   const run = () => { if (!rafId) return; rafId = 0; calcSpikes(); followPrice(); draw(); side(); };
   rafId = requestAnimationFrame(run); setTimeout(run, 120);
 }
+// Đồng hồ đếm ngược tới lúc đóng nến của khung đang xem. Hết giờ mà nến mới chưa về (chưa có lệnh khớp)
+// thì đếm tiếp sang nến kế, không đứng ở 00:00; thị trường nghỉ thì ghi rõ thay vì đếm.
+function vnSession(now) {   // 1: đang giao dịch, 2: nghỉ trưa, 0: đóng cửa (giờ Việt Nam)
+  const d = new Date(now + 7 * 36e5), wd = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (wd < 1 || wd > 5 || m < (vnDer() ? 525 : 540) || m >= (vnDer() ? 885 : 900)) return 0;
+  return m >= 690 && m < 780 ? 2 : 1;
+}
+function countdown(last, now) {
+  const tf = tfOf()[2]; let end = last.t + tf;
+  if (now >= end) {
+    const late = now - end;
+    if (EX().vn) { const s = vnSession(now); if (!s) return 'Đóng cửa'; if (s === 2) return 'Nghỉ trưa'; if (late > Math.max(tf, 72e5)) return 'Chờ giá'; }
+    else if (EX().intl && late > Math.max(tf, 3e5)) return 'Chờ giá';
+    end += (Math.floor(late / tf) + 1) * tf;
+  }
+  const sec = Math.max(0, Math.ceil((end - now) / 1000)), z = n => String(n).padStart(2, '0');
+  const d = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+  return (d ? d + 'n ' : '') + (d || hh ? z(hh) + ':' : '') + z(mm) + ':' + z(ss);
+}
+// Sàn không có luồng trực tiếp thì không biết máy lệch giờ bao nhiêu: hỏi giờ chuẩn một lần
+async function syncClock() {
+  if (clockOff) return;
+  for (const [url, get] of [['https://api.bitget.com/api/v2/public/time', j => +j.data.serverTime], ['https://data-api.binance.vision/api/v3/time', j => +j.serverTime]]) {
+    try {
+      const a = Date.now(), t = get(await fetchJ(url)), b = Date.now();
+      if (t > 0) { if (!clockOff) window.CLOCK_OFF = clockOff = t - (a + b) / 2; return; }
+    } catch (e) {}
+  }
+}
 // Đang ở nến mới nhất mà trục giá bị khóa: dịch trục theo giá để giá hiện tại không chạy ra ngoài khung
 function followPrice() {
   const b = bars[bars.length - 1]; if (!b || !ys.lock || ys.lock.free || offset > 0) return;  // đã tự kéo lên/xuống thì giữ nguyên chỗ đang xem
@@ -1248,6 +1277,7 @@ function connect(keep) {
   if (ex.poll) {
     // Không có luồng trực tiếp: hỏi lại sàn mỗi vài giây
     ws = {readyState: 1, close() {}};
+    syncClock();
     pingT = setInterval(async () => {
       if (g !== gen || (ex.intl && document.hidden)) return;
       try { const rows = await getRows(0, 5); if (g === gen && rows.length) { lastMsg = lastPriceTs = Date.now(); upsert(rows, 1); } } catch (e) {}
@@ -1782,18 +1812,16 @@ function draw() {
     ctx.fillStyle = mute; ctx.fillText('RSI 14', x0 + plotW + 8, P.y + 8); ctx.fillText('70', x0 + plotW + 8, Y(70)); ctx.fillText('30', x0 + plotW + 8, Y(30));
   }
   // Đường giá hiện tại: chấm nhỏ
-  const last = bars[bars.length - 1], ly = Math.round(py(last.c)) + .5;
+  const last = bars[bars.length - 1], ly = Math.round(py(last.c)) + .5, lc = last.c >= last.o ? '#0b8f5a' : '#d8323f';
   if (ly > 0 && ly < priceH) {
-    const c = last.c >= last.o ? '#0b8f5a' : '#d8323f';
+    const c = lc;
     ctx.setLineDash([2, 3]); ctx.strokeStyle = c; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + plotW, ly); ctx.stroke(); ctx.setLineDash([]);
-    // Nhãn giá + đếm ngược tới lúc đóng nến của khung đang xem
-    const left = Math.max(0, last.t + tfOf()[2] - (Date.now() + clockOff)), sec = Math.floor(left / 1000), z = n => String(n).padStart(2, '0');
-    const d = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
-    const cd = (d ? d + 'n ' : '') + (d || hh ? z(hh) + ':' : '') + z(mm) + ':' + z(ss);
-    ctx.fillStyle = c; ctx.fillRect(x0 + plotW + 2, ly - 10, axisW - 4, 36);
-    ctx.fillStyle = '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(last.c), x0 + plotW + 8, ly);
-    ctx.font = '500 11px Geist,system-ui,sans-serif'; ctx.fillStyle = '#ffffffd9'; ctx.fillText(cd, x0 + plotW + 8, ly + 16);
   }
+  // Nhãn giá + đồng hồ đếm ngược. Giá nằm ngoài khung nhìn thì nhãn nằm ở mép trên/dưới, để lúc nào cũng thấy đồng hồ
+  const lbY = Math.max(10, Math.min(priceH - 26, ly)), cd = countdown(last, Date.now() + clockOff);
+  ctx.fillStyle = lc; ctx.fillRect(x0 + plotW + 2, lbY - 10, axisW - 4, 36);
+  ctx.fillStyle = '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(last.c), x0 + plotW + 8, lbY);
+  ctx.font = '500 11px Geist,system-ui,sans-serif'; ctx.fillStyle = '#ffffffd9'; ctx.fillText(cd, x0 + plotW + 8, lbY + 16);
   // Đường dọc theo con trỏ: nét đứt mảnh, bám giữa nến đang chỉ, xuyên qua mọi khung tới trục thời gian
   if (mouse && mouse.x >= x0 && mouse.x <= x0 + plotW && mouse.y > 0 && mouse.y < H - timeH) {
     const cx = Math.round(hover >= 0 && geo[hover] ? geo[hover].cx : mouse.x) + .5;
@@ -1817,6 +1845,11 @@ function draw() {
       ctx.fillText('SL bán ▲', bx + 4, top + 9); ctx.fillText('SL mua ▼', bx + 4, mid + 20 + 9);
       ctx.font = '600 12px Geist,system-ui,sans-serif';
       ctx.fillText(fmtP(slS), bx + 4, top + 23); ctx.fillText(fmtP(slB), bx + 4, mid + 20 + 23);
+    }
+    // Các ô của con trỏ che mất đồng hồ thì đưa đồng hồ sang bên trái trục giá
+    if (top < lbY + 26 && mid + 20 + hs > lbY + 6) {
+      ctx.font = '500 11px Geist,system-ui,sans-serif'; const w = ctx.measureText(cd).width + 10;
+      ctx.fillStyle = lc; ctx.fillRect(x0 + plotW - w - 2, lbY - 9, w, 18); ctx.fillStyle = '#fff'; ctx.fillText(cd, x0 + plotW - w + 3, lbY);
     }
     ctx.fillStyle = dark ? '#e8e8e8' : '#1d1f22'; ctx.fillRect(bx, mid, bw, 20);
     ctx.fillStyle = dark ? '#111' : '#fff'; ctx.font = '600 12px Geist,system-ui,sans-serif'; ctx.fillText(fmtP(p), bx + 6, mid + 10);
