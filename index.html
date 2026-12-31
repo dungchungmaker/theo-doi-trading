@@ -945,7 +945,7 @@ $('favs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 function tfUI() { mktUI(); for (const b of $('tfs').children) b.setAttribute('aria-pressed', b.dataset.tf === st.tf); $('tfname').textContent = tfOf()[1]; }
 tfUI();
 $('inds').innerHTML = '<span style="align-self:center;color:var(--mute)">Chỉ báo</span>' + IND.map(([k, t]) => `<label><input type="checkbox" id="i-${k}" data-k="${k}"${st.ind[k] ? ' checked' : ''}>${t}</label>`).join('');
-$('inds').onchange = e => { const k = e.target.dataset.k; if (!k) return; st.ind[k] = e.target.checked; save(); draw(); side(); };
+$('inds').onchange = e => { const k = e.target.dataset.k; if (!k) return; st.ind[k] = e.target.checked; save(); if (k === 'er') erVolLoad(); draw(); side(); };
 $('tfs').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.tf === st.tf) return; st.tf = b.dataset.tf; save(); tfUI(); connect(); };
 // Thanh công cụ bên trái gọi các nút có sẵn; bảng chọn bật lên ngay dưới nút bấm
 $('tools').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) $(b.dataset.t).click(); };
@@ -1095,7 +1095,7 @@ function upsert(rows, msgTs) {
     changed = true;
   }
   if (bars.length > 20000) bars.splice(0, bars.length - 20000);
-  if (changed) schedule();
+  if (changed) { schedule(); erVolLoad(); }
 }
 // Vẽ lại tối đa một lần mỗi khung hình, để nhiều lệnh khớp liên tiếp không làm trang ì
 let rafId = 0;
@@ -1175,17 +1175,68 @@ function calcSpikes() {
 // ER−: nỗ lực lớn mà giá đi được ít (thân nhỏ, hoặc bị đẩy ngược thành râu dài) => hai bên đang tranh chấp, đấu giá thật.
 // ER+: nỗ lực ít mà giá đi rõ. Nến tăng = hụt cung (ít người bán cản), nến giảm = hụt cầu (ít người mua đỡ).
 let erZones = [];
-const erOff = () => st.ex === 'intl' && tdNoVol;   // mã không có khối lượng thật thì không đo được nỗ lực
+// Vàng XAU/USD giao ngay không có khối lượng: ER mượn khối lượng thật của hợp đồng vàng trên sàn (giá bám XAU/USD). Mã khác không có khối lượng thì không đo được nỗ lực.
+const ER_SRC = [
+  {name: 'XAUUSDT Binance', url: (iv, end) => `https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=${iv.toLowerCase()}&limit=1000${end ? '&endTime=' + end : ''}`, rows: j => Array.isArray(j) ? j : []},
+  {name: 'XAUUSDT Bitget', url: (iv, end) => `https://api.bitget.com/api/v2/mix/market/${end ? 'history-candles' : 'candles'}?symbol=XAUUSDT&productType=USDT-FUTURES&granularity=${iv + (/[DW]/.test(iv) ? 'utc' : '')}&limit=${end ? 200 : 1000}${end ? '&endTime=' + end : ''}`, rows: j => j && Array.isArray(j.data) ? j.data : []},
+  {name: 'XAUTUSDT Bitget', url: (iv, end) => `https://api.bitget.com/api/v2/spot/market/${end ? 'history-candles' : 'candles'}?symbol=XAUTUSDT&granularity=${/m$/.test(iv) ? iv + 'in' : /H/.test(iv) ? iv.toLowerCase() : iv === '1D' ? '1Dutc' : '1Wutc'}&limit=${end ? 200 : 1000}${end ? '&endTime=' + end : ''}`, rows: j => j && Array.isArray(j.data) ? j.data : []}
+];
+let erVol = null, erVolBusy = false;   // {key, src, map: giờ mở nến → khối lượng, from, step, bad}
+const erBorrow = () => st.ex === 'intl' && tdNoVol && SYM === 'XAUUSD';
+const erVolOk = () => !!(erVol && erVol.map.size && erVol.key === SYM + '|' + st.tf);
+const erOff = () => st.ex === 'intl' && tdNoVol && !(erBorrow() && erVolOk());
+// Khối lượng dùng cho ER của một nến; null = chưa có
+function erV(b) {
+  if (!erBorrow()) return b.v;
+  if (!erVolOk() || b.t < erVol.from) return null;
+  const {map, step} = erVol, per = tfOf()[2];
+  if (step === per) return map.get(b.t) ?? null;
+  let v = null; for (let t = b.t; t < b.t + per; t += step) { const x = map.get(t); if (x != null) v = (v || 0) + x; }
+  return v;
+}
+async function erVolLoad() {
+  if (erVolBusy || !erBorrow() || !st.ind.er || !bars.length || demoT) return;
+  erVolBusy = true;
+  const g = gen, key = SYM + '|' + st.tf, big = /^(4H|12H)$/.test(st.tf), iv = big ? '1H' : st.tf;   // 4H, 12H: cộng từ nến 1 giờ vì hai nguồn có thể chia nến lệch giờ nhau
+  if (!erVol || erVol.key !== key) erVol = {key, src: null, map: new Map(), from: Infinity, step: big ? 3600e3 : tfOf()[2], end: false, bad: false};
+  const E = erVol, put = rows => { for (const x of rows) { const t = +x[0], v = +x[5]; if (isFinite(t) && isFinite(v)) { E.map.set(t, v); if (t < E.from) E.from = t; } } };
+  const get = async (src, end) => { try { return src.rows(await fetchJ(src.url(iv, end), 5000)); } catch (e) { return []; } };
+  try {
+    // Một nguồn cho cả biểu đồ, vì khối lượng hai sàn khác cỡ nhau, trộn vào là sai trung bình
+    let got = false;
+    for (const src of E.src ? [E.src] : ER_SRC) {
+      const newest = E.map.size ? Math.max(...E.map.keys()) : 0, rows = await get(src);
+      if (g !== gen || E !== erVol) return;
+      if (rows.length < 20) continue;
+      // Tắt máy lâu làm đứt quãng: bỏ phần cũ, tải lại từ đầu
+      if (newest && Math.min(...rows.map(x => +x[0])) > newest + E.step) { E.map.clear(); E.from = Infinity; E.end = false; }
+      E.src = src; put(rows); got = true; break;
+    }
+    E.bad = !got;
+    schedule();
+    for (let k = 0; got && !E.end && k < 16 && E.from > bars[0].t; k++) {
+      const from = E.from, rows = await get(E.src, from - 1);
+      if (g !== gen || E !== erVol) return;
+      if (!rows.length) break;
+      put(rows); if (E.from >= from) E.end = true;
+      schedule();
+    }
+  } finally {
+    erVolBusy = false;
+    if (g !== gen || E !== erVol) setTimeout(erVolLoad, 0);
+  }
+}
 function calcER() {
   const n = bars.length, {hi, lo} = ER_LV[st.erLv] || ER_LV.vua;
   erZones = [];
   const closed = n && bars[n - 1].t + tfOf()[2] > Date.now() + clockOff ? n - 1 : n;   // nến đang chạy chưa đủ khối lượng, chưa xét
-  const N = +st.erN; let sum = 0, sumV = 0;
+  const N = +st.erN, vol = bars.map(erV); let sum = 0, sumV = 0, nV = 0;
   for (let i = 0; i < n; i++) {
     const b = bars[i], body = Math.abs(b.c - b.o), m = Math.min(i, N), avg = i >= 20 ? sum / m : 0;
-    b.eff = i >= 20 && sumV > 0 ? b.v / (sumV / m) : 0;
+    b.eff = nV >= 20 && sumV > 0 && vol[i] != null ? vol[i] / (sumV / nV) : 0;
     b.er = 0; b.erRun = i >= closed; b.res = avg > 0 ? body / avg : null;
-    sum += body; sumV += b.v; if (i >= N) { const o = bars[i - N]; sum -= Math.abs(o.c - o.o); sumV -= o.v; }
+    sum += body; if (vol[i] != null) { sumV += vol[i]; nV++; }
+    if (i >= N) { const o = bars[i - N]; sum -= Math.abs(o.c - o.o); if (vol[i - N] != null) { sumV -= vol[i - N]; nV--; } }
     if (b.res == null || i >= closed || erOff()) continue;
     const share = b.h > b.l ? body / (b.h - b.l) : 1;
     if (b.eff >= hi && b.h > b.l && (b.res <= Math.min(1, b.eff / 2) || (share <= .35 && b.res <= 1.5))) b.er = -1;
@@ -1861,7 +1912,7 @@ function draw() {
   const lg = [];
   if (I.ema20) lg.push(['EMA 20', '#2962ff']); if (I.ema50) lg.push(['EMA 50', '#8e44ad']);
   if (I.bb) lg.push(['BB 20,2', '#5b8def']); if (I.vwap) lg.push(['VWAP', '#e91e63']); if (I.sr) lg.push(['Hỗ trợ', '#0b8f5a'], ['Kháng cự', '#d8323f']); if (I.vp && st.vpMode !== 'range') lg.push(['VP tổng thể', '#ff4f00']); if (I.vp && st.vpMode !== 'all' && st.vpR) lg.push(['VP khoảng chọn', '#2962ff']);
-  if (I.er) lg.push(erOff() ? ['ER: mã này không có khối lượng thật', mute] : ['Tranh chấp ER', dark ? '#ce93d8' : '#8e24aa']);
+  if (I.er) lg.push(erOff() ? [!erBorrow() ? 'ER: mã này không có khối lượng thật' : erVol && erVol.bad ? 'ER: chưa lấy được khối lượng vàng, sẽ tự thử lại' : 'ER: đang lấy khối lượng vàng…', mute] : ['Tranh chấp ER' + (erBorrow() ? ' (KL ' + erVol.src.name + ')' : ''), dark ? '#ce93d8' : '#8e24aa']);
   // Dòng thông tin trên cùng: mã · khung · sàn, giá mở/cao/thấp/đóng của nến đang trỏ (hoặc nến mới nhất)
   { const hb = hover >= 0 && vb[hover] ? vb[hover] : bars[bars.length - 1], pi = bars.indexOf(hb), pv = pi > 0 ? bars[pi - 1].c : hb.o, dd = hb.c - pv, uc = hb.c >= hb.o ? '#0b8f5a' : '#d8323f';
     let ox = x0 + 6; ctx.font = '600 13px Geist,system-ui,sans-serif'; ctx.fillStyle = dark ? '#eceef1' : '#111214';
